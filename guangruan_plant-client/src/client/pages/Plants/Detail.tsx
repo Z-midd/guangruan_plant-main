@@ -1,0 +1,262 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
+import { ArrowLeft, Share2, Heart, Leaf, Droplets, Sun, Wind, X, CheckCircle } from 'lucide-react';
+import { plantApi, adoptionApi } from '../../../api';
+import type { Plant } from '../../types';
+
+export default function PlantDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [plant, setPlant] = useState<Plant | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [applying, setApplying] = useState(false);
+  const [applyReason, setApplyReason] = useState('');
+  const [showApplyModal, setShowApplyModal] = useState(false);
+  const [applied, setApplied] = useState(false);
+
+  useEffect(() => {
+    async function fetchPlant() {
+      try {
+        const res = await plantApi.getById(id!);
+        setPlant(res.data.data);
+      } catch (err) {
+        console.error('Failed to fetch plant detail:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchPlant();
+  }, [id]);
+
+  const handleApply = async () => {
+    if (!applyReason.trim()) {
+      alert('请填写申请理由');
+      return;
+    }
+    setApplying(true);
+    try {
+      await adoptionApi.apply(plant!.id, applyReason);
+      setApplied(true);
+      setApplyReason('');
+      setTimeout(() => {
+        setShowApplyModal(false);
+        setApplied(false);
+        navigate(-1);
+      }, 1500);
+    } catch (err) {
+      alert('申请提交失败，请重试');
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="w-10 h-10 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!plant) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-white px-6">
+        <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mb-4">
+          <Leaf size={32} className="text-emerald-400" />
+        </div>
+        <h2 className="text-lg font-bold text-slate-800 mb-2">植物不存在</h2>
+        <p className="text-xs text-slate-400 mb-6">该植物可能已被移除或不存在</p>
+        <button onClick={() => navigate(-1)} className="px-6 py-3 bg-emerald-500 text-white rounded-2xl text-sm font-bold active:scale-95 transition-transform">
+          返回上一页
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-white animate-in fade-in slide-in-from-bottom-4 duration-500 pb-24">
+      {/* Top Banner */}
+      <div className="relative h-[45vh]">
+        {plant.imageUrl ? (
+          <img src={plant.imageUrl} className="w-full h-full object-cover" alt={plant.name} />
+        ) : (
+          <div className="w-full h-full bg-emerald-100 flex items-center justify-center">
+            <span className="text-7xl">🌿</span>
+          </div>
+        )}
+        <div className="absolute top-8 left-6 right-6 flex justify-between">
+          <button
+            onClick={() => navigate(-1)}
+            className="w-10 h-10 bg-black/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
+          >
+            <ArrowLeft size={20} />
+          </button>
+          <div className="flex gap-3">
+            <button className="w-10 h-10 bg-black/20 backdrop-blur-md rounded-full flex items-center justify-center text-white">
+              <Share2 size={18} />
+            </button>
+            <button className="w-10 h-10 bg-black/20 backdrop-blur-md rounded-full flex items-center justify-center text-white">
+              <Heart size={18} />
+            </button>
+          </div>
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-white to-transparent"></div>
+      </div>
+
+      {/* Content */}
+      <div className="px-6 -mt-8 relative z-10 space-y-8">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <span className="px-2 py-0.5 bg-emerald-100 text-emerald-600 rounded text-[8px] font-bold uppercase tracking-widest">{plant.category}</span>
+            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">库存 {plant.stock}</span>
+          </div>
+          <h1 className="text-3xl font-bold text-slate-900">{plant.name}</h1>
+          {plant.scientificName && (
+            <p className="text-[10px] text-slate-400 font-bold uppercase italic tracking-widest">{plant.scientificName}</p>
+          )}
+        </div>
+
+        {/* Stats / Care Primitives */}
+        <div className="grid grid-cols-4 gap-2">
+          {[
+            { label: '光照', value: '中等', icon: Sun, color: 'text-orange-400', bg: 'bg-orange-50' },
+            { label: '水分', value: '见干见湿', icon: Droplets, color: 'text-blue-400', bg: 'bg-blue-50' },
+            { label: '温度', value: '15-28℃', icon: Wind, color: 'text-purple-400', bg: 'bg-purple-50' },
+            { label: '难度', value: '新手友好', icon: Leaf, color: 'text-emerald-400', bg: 'bg-emerald-50' },
+          ].map((item, i) => (
+            <div key={i} className={`flex flex-col items-center justify-center gap-2 py-4 rounded-2xl ${item.bg}`}>
+              <item.icon size={16} className={item.color} />
+              <span className="text-[8px] font-bold text-slate-500 uppercase tracking-wider">{item.label}</span>
+              <span className="text-[10px] font-bold text-slate-700">{item.value}</span>
+            </div>
+          ))}
+        </div>
+
+        <section className="space-y-4">
+          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">详细介绍</h3>
+          <p className="text-xs leading-relaxed text-slate-500">{plant.description}</p>
+        </section>
+
+        {plant.benefits && plant.benefits.length > 0 && (
+          <section className="space-y-4">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">绿植功效</h3>
+            <div className="flex flex-wrap gap-2">
+              {plant.benefits.map((b, i) => (
+                <span key={i} className="px-3 py-1 bg-slate-50 border border-slate-100 rounded-full text-[10px] font-medium text-slate-600 italic"># {b}</span>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {plant.careTips && plant.careTips.length > 0 && (
+          <section className="space-y-4">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">养护贴士</h3>
+            <div className="flex flex-wrap gap-2">
+              {plant.careTips.map((tip, i) => (
+                <span key={i} className="px-3 py-1 bg-slate-50 border border-slate-100 rounded-full text-[10px] font-medium text-slate-600 italic"># {tip}</span>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="space-y-4">
+          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">领养须知</h3>
+          <div className="bg-slate-50 rounded-2xl p-4 space-y-3">
+            {[
+              '需承诺定期打卡记录生长过程',
+              '严禁私自转让或遗弃领养植物',
+              '如遇到不可抗力因素请及时联系基地',
+              '按时参与线上线下的养护培训',
+            ].map((rule, i) => (
+              <div key={i} className="flex gap-2 items-start text-[10px] text-slate-500 font-medium">
+                <CheckCircle size={12} className="text-emerald-500 shrink-0 mt-0.5" />
+                <p>{rule}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Action Bar */}
+      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-4 bg-white/80 backdrop-blur-md border-t border-slate-100 z-50">
+        <button
+          onClick={() => setShowApplyModal(true)}
+          className="w-full py-4 bg-emerald-500 text-white rounded-xl text-sm font-bold shadow-xl shadow-emerald-200 active:scale-95 transition-transform"
+        >
+          申请领养
+        </button>
+      </div>
+
+      {/* Apply Modal */}
+      <AnimatePresence>
+        {showApplyModal && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowApplyModal(false)}
+              className="fixed inset-0 bg-black/40 z-[60] backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-3xl z-[70] p-6 pb-10 shadow-2xl"
+            >
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-bold text-slate-900">领养申请</h2>
+                <button onClick={() => setShowApplyModal(false)} className="p-2 bg-slate-100 rounded-full">
+                  <X size={20} />
+                </button>
+              </div>
+
+              {applied ? (
+                <div className="flex flex-col items-center justify-center py-8 space-y-4">
+                  <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
+                    <CheckCircle size={32} className="text-emerald-500" />
+                  </div>
+                  <p className="text-sm font-bold text-slate-800">申请已提交，等待审核</p>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">申请理由 (必填)</label>
+                    <textarea
+                      rows={4}
+                      placeholder="请输入你的申请理由，例如：养护经验、宿舍光照条件等..."
+                      value={applyReason}
+                      onChange={(e) => setApplyReason(e.target.value)}
+                      className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl text-xs outline-none focus:border-emerald-500 transition-all resize-none font-medium"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">联系电话</label>
+                    <input
+                      type="tel"
+                      placeholder="请输入手机号"
+                      className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl text-xs outline-none focus:border-emerald-500 transition-all font-medium"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 px-1">
+                    <input type="checkbox" className="w-4 h-4 rounded text-emerald-500" />
+                    <span className="text-[10px] text-slate-400 font-medium">我已阅读并同意《绿植领养协议》</span>
+                  </div>
+                  <button
+                    onClick={handleApply}
+                    disabled={applying}
+                    className="w-full py-4 bg-emerald-500 text-white rounded-2xl text-sm font-bold shadow-xl shadow-emerald-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {applying ? '提交中...' : '提交申请'}
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/guangruan_plant-server/guangruan-plant.iml" filepath="$PROJECT_DIR$/guangruan_plant-server/guangruan-plant.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/guangruan_plant-main.iml" filepath="$PROJECT_DIR$/.idea/guangruan_plant-main.iml" />
+    </modules>
+  </component>
+</project>
