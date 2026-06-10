@@ -1,15 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
-import { Search, BookOpen, Eye, Clock, Bookmark, ChevronRight, ArrowLeft } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Search, BookOpen, Eye, Clock, Bookmark, ArrowLeft, Sparkles, TrendingUp } from 'lucide-react';
 import { articleApi } from '../../../api';
 
 const CATEGORIES = ['全部', '新手必看', '养护指南', '常见病害', '校园生活'];
+
+const CATEGORY_COLORS: Record<string, string> = {
+  '新手必看': 'from-amber-400 to-orange-500',
+  '养护指南': 'from-emerald-400 to-teal-500',
+  '常见病害': 'from-rose-400 to-pink-500',
+  '校园生活': 'from-blue-400 to-indigo-500',
+};
 
 export const Knowledge = () => {
   const [articles, setArticles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedArticle, setSelectedArticle] = useState<any>(null);
   const [activeCategory, setActiveCategory] = useState('全部');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     const fetchArticles = async () => {
@@ -28,62 +36,62 @@ export const Knowledge = () => {
     fetchArticles();
   }, []);
 
-  const filteredArticles = activeCategory === '全部'
-    ? articles
-    : articles.filter((a: any) => a.category === activeCategory);
+  const filteredArticles = articles.filter((a: any) => {
+    const matchCategory = activeCategory === '全部' || a.category === activeCategory;
+    const matchSearch = !searchQuery || a.title?.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchCategory && matchSearch;
+  });
 
   // Detail view
   if (selectedArticle) {
     return (
-      <div className="min-h-screen bg-[#f8fafc] animate-in fade-in duration-500">
-        <div className="sticky top-0 bg-[#f8fafc]/80 backdrop-blur-md z-40 px-6 pt-8 pb-4">
-          <button
-            onClick={() => setSelectedArticle(null)}
-            className="flex items-center gap-2 text-slate-500 hover:text-slate-700 transition-colors"
-          >
-            <ArrowLeft size={18} />
-            <span className="text-xs font-bold uppercase tracking-widest">返回列表</span>
-          </button>
-        </div>
-
-        <div className="px-6 pt-2 pb-12 space-y-6">
+      <div className="min-h-screen bg-white">
+        {/* Hero Image */}
+        <div className="relative h-72">
           <img
-            src={selectedArticle.imageUrl}
-            className="w-full h-56 object-cover rounded-[32px] shadow-lg"
+            src={selectedArticle.coverImage || selectedArticle.imageUrl}
+            className="w-full h-full object-cover"
             alt={selectedArticle.title}
           />
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold uppercase tracking-widest border border-emerald-100">
-                {selectedArticle.category}
-              </span>
-              <div className="flex items-center gap-1 text-slate-400">
-                <Eye size={12} />
-                <span className="text-[10px] font-bold">{selectedArticle.views}</span>
-              </div>
-            </div>
-
-            <h2 className="text-2xl font-bold text-slate-900 leading-tight">{selectedArticle.title}</h2>
-
-            <div className="flex items-center gap-4 py-3 border-y border-slate-100 text-[10px] text-slate-400 uppercase tracking-widest">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-500 text-[10px] font-bold">
-                  {selectedArticle.author?.charAt(0) || 'A'}
-                </div>
-                <span className="font-bold text-slate-500">{selectedArticle.author}</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Clock size={10} />
-                <span>{selectedArticle.date}</span>
-              </div>
-            </div>
-
-            <div
-              className="prose prose-sm max-w-none text-slate-600 leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: selectedArticle.content || '' }}
-            />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+          <button
+            onClick={() => setSelectedArticle(null)}
+            className="absolute top-12 left-6 p-3 bg-white/20 backdrop-blur-md rounded-full text-white hover:bg-white/30 transition-colors z-10"
+          >
+            <ArrowLeft size={20} />
+          </button>
+          <div className="absolute bottom-6 left-6 right-6 z-10">
+            <span className={`inline-block px-3 py-1 rounded-full text-[10px] font-bold text-white bg-gradient-to-r ${CATEGORY_COLORS[selectedArticle.category] || 'from-slate-400 to-slate-500'} mb-3`}>
+              {selectedArticle.category}
+            </span>
+            <h1 className="text-2xl font-bold text-white leading-tight">{selectedArticle.title}</h1>
           </div>
+        </div>
+
+        {/* Content */}
+        <div className="px-6 py-6 space-y-6">
+          {/* Author & Meta */}
+          <div className="flex items-center justify-between py-4 border-b border-slate-100">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-bold text-sm">
+                {selectedArticle.author?.charAt(0) || 'A'}
+              </div>
+              <div>
+                <p className="text-sm font-bold text-slate-800">{selectedArticle.author}</p>
+                <p className="text-[10px] text-slate-400">{selectedArticle.createTime?.split('T')[0] || '今天'}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4 text-slate-400">
+              <div className="flex items-center gap-1"><Eye size={14} /><span className="text-xs">{selectedArticle.views || 0}</span></div>
+              <button className="p-2 hover:bg-slate-50 rounded-full transition-colors"><Bookmark size={16} /></button>
+            </div>
+          </div>
+
+          {/* Article Content */}
+          <div
+            className="prose prose-lg max-w-none text-slate-600 leading-relaxed [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-slate-800 [&_h2]:mt-6 [&_h2]:mb-4 [&_p]:mb-4 [&_p]:text-sm [&_ul]:list-disc [&_ul]:pl-6"
+            dangerouslySetInnerHTML={{ __html: selectedArticle.content || '<p>暂无内容</p>' }}
+          />
         </div>
       </div>
     );
@@ -91,101 +99,128 @@ export const Knowledge = () => {
 
   // List view
   return (
-    <div className="min-h-screen bg-[#f8fafc] animate-in fade-in duration-500">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
       {/* Header */}
-      <div className="sticky top-0 bg-[#f8fafc]/80 backdrop-blur-md z-40 px-6 pt-8 pb-4 space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">养护百科</h2>
-          <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-500">
-            <BookOpen size={16} />
+      <div className="px-6 pt-12 pb-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">养护百科</h1>
+            <p className="text-xs text-slate-400 mt-1">学习专业的绿植养护知识</p>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30">
+            <BookOpen size={22} />
           </div>
         </div>
 
-        {/* Feature Article Card */}
-        {articles.length > 0 && (
-          <div
-            className="relative h-44 rounded-3xl overflow-hidden shadow-xl shadow-emerald-100 group cursor-pointer"
+        {/* Search Bar */}
+        <div className="relative mb-6">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+          <input
+            type="text"
+            placeholder="搜索文章..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-12 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-sm"
+          />
+        </div>
+
+        {/* Featured Article */}
+        {articles.length > 0 && !searchQuery && activeCategory === '全部' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="relative h-48 rounded-3xl overflow-hidden mb-6 cursor-pointer group"
             onClick={() => setSelectedArticle(articles[0])}
           >
             <img
-              src={articles[0].imageUrl}
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+              src={articles[0].coverImage || articles[0].imageUrl}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
               alt={articles[0].title}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6">
-              <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mb-1">今日推荐</span>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-6">
+              <div className="flex items-center gap-2 mb-2">
+                <Sparkles size={12} className="text-emerald-400" />
+                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">今日推荐</span>
+              </div>
               <h3 className="text-lg font-bold text-white leading-tight">{articles[0].title}</h3>
+              <p className="text-xs text-white/60 mt-2 line-clamp-1">{articles[0].summary}</p>
             </div>
-          </div>
+          </motion.div>
         )}
 
-        {/* Categories Bar */}
-        <div className="flex gap-4 overflow-x-auto no-scrollbar py-1">
+        {/* Categories */}
+        <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`flex-shrink-0 text-[11px] font-bold uppercase tracking-[0.1em] transition-all relative pb-2 ${
-                activeCategory === cat ? 'text-emerald-500' : 'text-slate-400'
+              className={`flex-shrink-0 px-5 py-2.5 rounded-2xl text-xs font-bold transition-all duration-300 ${
+                activeCategory === cat
+                  ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
+                  : 'bg-white text-slate-500 border border-slate-200 hover:border-emerald-300'
               }`}
             >
               {cat}
-              {activeCategory === cat && (
-                <motion.div layoutId="article-cat-underline" className="absolute bottom-0 left-0 right-0 h-1 bg-emerald-500 rounded-full" />
-              )}
             </button>
           ))}
         </div>
       </div>
 
       {/* Article List */}
-      <div className="px-6 space-y-6 pt-4 pb-12">
+      <div className="px-6 pb-24">
         {loading ? (
           <div className="flex justify-center py-20">
-            <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-10 h-10 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin" />
           </div>
         ) : filteredArticles.length === 0 ? (
-          <div className="text-center py-20 text-slate-400">
-            <BookOpen size={40} className="mx-auto mb-3 opacity-30" />
-            <p className="text-xs font-bold uppercase tracking-widest">暂无数据</p>
+          <div className="text-center py-20">
+            <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
+              <BookOpen size={32} className="text-slate-300" />
+            </div>
+            <p className="text-sm font-bold text-slate-400">暂无文章</p>
           </div>
         ) : (
-          filteredArticles.map((article: any) => (
-            <div
-              key={article.id}
-              onClick={() => setSelectedArticle(article)}
-              className="block group cursor-pointer"
-            >
-              <div className="bg-white rounded-[32px] overflow-hidden shadow-sm border border-slate-50 flex flex-col">
-                <img src={article.imageUrl} className="w-full h-48 object-cover" alt={article.title} />
-                <div className="p-6 space-y-4">
-                  <div className="flex justify-between items-center">
-                    <span className="px-2 py-0.5 bg-slate-50 text-slate-400 rounded text-[8px] font-bold uppercase tracking-widest border border-slate-100">
-                      {article.category}
-                    </span>
-                    <div className="flex gap-4 text-slate-300">
-                      <div className="flex items-center gap-1"><Eye size={12} /> <span className="text-[10px] font-bold">{article.views}</span></div>
-                      <div className="flex items-center gap-1"><Bookmark size={12} /></div>
+          <div className="space-y-4">
+            {filteredArticles.map((article: any, index: number) => (
+              <motion.div
+                key={article.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+                onClick={() => setSelectedArticle(article)}
+                className="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100 cursor-pointer group hover:shadow-md transition-shadow"
+              >
+                <div className="flex">
+                  <img
+                    src={article.coverImage || article.imageUrl}
+                    className="w-28 h-28 object-cover flex-shrink-0"
+                    alt={article.title}
+                  />
+                  <div className="flex-1 p-4 flex flex-col justify-between min-w-0">
+                    <div>
+                      <span className={`inline-block px-2 py-0.5 rounded-full text-[8px] font-bold text-white bg-gradient-to-r ${CATEGORY_COLORS[article.category] || 'from-slate-400 to-slate-500'} mb-2`}>
+                        {article.category}
+                      </span>
+                      <h3 className="text-sm font-bold text-slate-800 line-clamp-2 group-hover:text-emerald-600 transition-colors">
+                        {article.title}
+                      </h3>
                     </div>
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-800 leading-tight group-hover:text-emerald-500 transition-colors">{article.title}</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed line-clamp-2">{article.summary}</p>
-                  <div className="flex items-center justify-between pt-4 border-t border-slate-50">
-                    <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-500 text-[10px] font-bold">
-                        {article.author?.charAt(0) || 'A'}
+                    <div className="flex items-center justify-between mt-2">
+                      <div className="flex items-center gap-2 text-[10px] text-slate-400">
+                        <Eye size={10} />
+                        <span>{article.views || 0}</span>
                       </div>
-                      <span className="text-[10px] font-bold text-slate-500 italic">{article.author}</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[10px] text-slate-300 font-bold uppercase tracking-widest">
-                      <Clock size={10} />
-                      <span>{article.date}</span>
+                      <div className="flex items-center gap-1 text-[10px] text-slate-400">
+                        <Clock size={10} />
+                        <span>{article.createTime?.split('T')[0] || ''}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          ))
+              </motion.div>
+            ))}
+          </div>
         )}
       </div>
     </div>

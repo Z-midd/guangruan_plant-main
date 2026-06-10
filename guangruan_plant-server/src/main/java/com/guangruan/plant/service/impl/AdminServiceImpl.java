@@ -36,7 +36,7 @@ public class AdminServiceImpl extends ServiceImpl<AdminMapper, Admin> implements
             throw new IllegalArgumentException("账号或密码错误");
         }
         String md5Password = DigestUtils.md5DigestAsHex(password.getBytes(StandardCharsets.UTF_8));
-        if (!admin.getPassword().equals(password) && !admin.getPassword().equals(md5Password)) {
+        if (!admin.getPassword().equals(md5Password)) {
             throw new IllegalArgumentException("账号或密码错误");
         }
         return JwtUtil.generateToken(admin.getId(), admin.getUsername());

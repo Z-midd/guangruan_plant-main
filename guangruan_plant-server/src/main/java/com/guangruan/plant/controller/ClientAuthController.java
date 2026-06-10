@@ -38,11 +38,20 @@ public class ClientAuthController {
         if (user == null || user.getStatus() != 1) {
             return Result.error(400, "账号或密码错误");
         }
+
         String md5Password = DigestUtils.md5DigestAsHex(password.getBytes(StandardCharsets.UTF_8));
-        // 默认密码与学号相同，或数据库记录的密码
-        if (!password.equals(user.getStudentNo()) && !md5Password.equals(DigestUtils.md5DigestAsHex(
-                (user.getStudentNo() != null ? user.getStudentNo() : "").getBytes(StandardCharsets.UTF_8)))) {
-            return Result.error(400, "账号或密码错误");
+
+        // 优先使用数据库中存储的密码进行校验
+        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
+            // 数据库有密码，用数据库密码校验
+            if (!md5Password.equals(user.getPassword())) {
+                return Result.error(400, "账号或密码错误");
+            }
+        } else {
+            // 数据库没有密码（老用户），使用学号作为默认密码
+            if (!password.equals(user.getStudentNo())) {
+                return Result.error(400, "账号或密码错误");
+            }
         }
 
         String token = JwtUtil.generateUserToken(user.getId(), user.getName());
@@ -56,7 +65,7 @@ public class ClientAuthController {
         String password = body.get("password");
         String email = body.get("email");
         String phone = body.get("phone");
-        String role = body.getOrDefault("role", "学生");
+        String role = "学生"; // 注册默认为学生，不允许客户端指定角色
 
         if (studentNo == null || studentNo.isBlank()) return Result.error(400, "学号不能为空");
         if (name == null || name.isBlank()) return Result.error(400, "姓名不能为空");
@@ -69,6 +78,7 @@ public class ClientAuthController {
         User user = new User();
         user.setStudentNo(studentNo);
         user.setName(name);
+        user.setPassword(DigestUtils.md5DigestAsHex(password.getBytes(StandardCharsets.UTF_8)));
         user.setRole(role);
         user.setEmail(email);
         user.setPhone(phone);

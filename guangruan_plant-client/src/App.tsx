@@ -9,9 +9,14 @@ import PlantDetail from './client/pages/Plants/Detail';
 import { Knowledge } from './client/pages/Knowledge';
 import { Mall } from './client/pages/Mall';
 import { Activities } from './client/pages/Activities';
+import ActivityDetail from './client/pages/Activities/Detail';
 import { Profile } from './client/pages/Profile';
 import { Login } from './client/pages/Login';
 import RegisterPage from './client/pages/Login/RegisterPage';
+import OrdersPage from './client/pages/Orders';
+import AdoptionRecordsPage from './client/pages/AdoptionRecords';
+import DiariesPage from './client/pages/Diaries';
+import NotificationsPage from './client/pages/Notifications';
 
 const App = () => {
   const { isAuthenticated, loading, checkToken } = useAuthStore();
@@ -39,8 +44,13 @@ const App = () => {
           <Route path="plants/:id" element={<PlantDetail />} />
           <Route path="knowledge" element={<Knowledge />} />
           <Route path="activities" element={<Activities />} />
+          <Route path="activities/:id" element={<ActivityDetail />} />
           <Route path="mall" element={<Mall />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="adoption-records" element={<AdoptionRecordsPage />} />
+          <Route path="diaries" element={<DiariesPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
         </Route>
         <Route path="/login" element={isAuthenticated ? <Navigate to="/home" /> : <Login />} />
         <Route path="/register" element={isAuthenticated ? <Navigate to="/home" /> : <RegisterPage />} />

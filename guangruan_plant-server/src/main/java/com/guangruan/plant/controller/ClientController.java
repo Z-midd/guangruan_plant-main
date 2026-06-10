@@ -8,6 +8,7 @@ import com.guangruan.plant.entity.*;
 import com.guangruan.plant.mapper.*;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -26,6 +27,7 @@ public class ClientController {
     private final DiaryMapper diaryMapper;
     private final PlantMapper plantMapper;
     private final ProductMapper productMapper;
+    private final ActivityMapper activityMapper;
 
     private Long getUserId(HttpServletRequest request) {
         return (Long) request.getAttribute("userId");
@@ -45,6 +47,7 @@ public class ClientController {
         if (body.getName() != null) user.setName(body.getName());
         if (body.getEmail() != null) user.setEmail(body.getEmail());
         if (body.getPhone() != null) user.setPhone(body.getPhone());
+        if (body.getAvatar() != null) user.setAvatar(body.getAvatar());
         userMapper.updateById(user);
         return Result.success(user);
     }
@@ -62,6 +65,7 @@ public class ClientController {
         return Result.success(PageResult.of(result.getTotal(), result.getRecords()));
     }
 
+    @Transactional
     @PostMapping("/adoptions")
     public Result<?> applyAdoption(HttpServletRequest request, @RequestBody Map<String, Object> body) {
         Long userId = getUserId(request);
@@ -72,6 +76,13 @@ public class ClientController {
         Plant plant = plantMapper.selectById(plantId);
         if (plant == null) return Result.error(404, "绿植不存在");
         if (plant.getStock() == null || plant.getStock() <= 0) return Result.error(400, "库存不足");
+
+        // 校验是否已有相同植物的待审核申请
+        long duplicateCount = adoptionMapper.selectCount(new LambdaQueryWrapper<Adoption>()
+                .eq(Adoption::getUserId, userId)
+                .eq(Adoption::getPlantId, plantId)
+                .in(Adoption::getStatus, "待审核", "已通过"));
+        if (duplicateCount > 0) return Result.error(400, "您已申请过该绿植，请勿重复申请");
 
         // 生成单号
         String orderNo = "AD" + System.currentTimeMillis();
@@ -84,10 +95,23 @@ public class ClientController {
         adoption.setUserName(user.getName());
         adoption.setReason(reason);
         adoption.setApplyDate(LocalDate.now());
-        adoption.setStatus("待审核");
-        adoptionMapper.insert(adoption);
 
-        return Result.success(Map.of("orderNo", orderNo));
+        // 志愿者直接通过，学生需要审核
+        if ("志愿者".equals(user.getRole())) {
+            adoption.setStatus("已通过");
+            adoption.setReviewTime(LocalDateTime.now());
+            // 志愿者直接扣库存、增加领养次数
+            if (plant.getStock() > 0) {
+                plant.setStock(plant.getStock() - 1);
+            }
+            plant.setAdoptionCount(plant.getAdoptionCount() + 1);
+            plantMapper.updateById(plant);
+        } else {
+            adoption.setStatus("待审核");
+        }
+
+        adoptionMapper.insert(adoption);
+        return Result.success(Map.of("orderNo", orderNo, "status", adoption.getStatus()));
     }
 
     // ============== 兑换订单 ==============
@@ -103,6 +127,28 @@ public class ClientController {
         return Result.success(PageResult.of(result.getTotal(), result.getRecords()));
     }
 
+    @Transactional
+    @PutMapping("/orders/{id}/cancel")
+    public Result<?> cancelOrder(HttpServletRequest request, @PathVariable Long id) {
+        Long userId = getUserId(request);
+        Order order = orderMapper.selectById(id);
+        if (order == null) return Result.error(404, "订单不存在");
+        if (!order.getUserId().equals(userId)) return Result.error(403, "无权操作");
+        if (!"待处理".equals(order.getStatus())) return Result.error(400, "只能取消待处理状态的订单");
+
+        order.setStatus("已取消");
+        orderMapper.updateById(order);
+
+        // 退还积分
+        User user = userMapper.selectById(userId);
+        if (user != null) {
+            user.setPoints(user.getPoints() + order.getPoints());
+            userMapper.updateById(user);
+        }
+        return Result.success();
+    }
+
+    @Transactional
     @PostMapping("/orders")
     public Result<?> createOrder(HttpServletRequest request, @RequestBody Map<String, Object> body) {
         Long userId = getUserId(request);
@@ -156,7 +202,42 @@ public class ClientController {
         diary.setUserName(user.getName());
         if (diary.getDiaryDate() == null) diary.setDiaryDate(LocalDate.now());
         diaryMapper.insert(diary);
-        return Result.success();
+
+        // 写日记奖励积分（志愿者双倍）
+        int points = "志愿者".equals(user.getRole()) ? 10 : 5;
+        user.setPoints(user.getPoints() + points);
+        userMapper.updateById(user);
+
+        return Result.success(Map.of("points", points));
+    }
+
+    // ============== 活动报名 ==============
+    @Transactional
+    @PostMapping("/activities/{id}/enroll")
+    public Result<?> enrollActivity(HttpServletRequest request, @PathVariable Long id) {
+        Long userId = getUserId(request);
+        User user = userMapper.selectById(userId);
+
+        Activity activity = activityMapper.selectById(id);
+        if (activity == null) return Result.error(404, "活动不存在");
+        if ("关闭".equals(activity.getStatus()) || "取消".equals(activity.getStatus())) {
+            return Result.error(400, "活动已结束或已取消");
+        }
+        if (activity.getMaxParticipants() != null &&
+            activity.getCurrentParticipants() >= activity.getMaxParticipants()) {
+            return Result.error(400, "活动人数已满");
+        }
+
+        // 更新参与人数
+        activity.setCurrentParticipants(activity.getCurrentParticipants() + 1);
+        activityMapper.updateById(activity);
+
+        // 报名奖励积分（志愿者双倍）
+        int points = "志愿者".equals(user.getRole()) ? 20 : 10;
+        user.setPoints(user.getPoints() + points);
+        userMapper.updateById(user);
+
+        return Result.success(Map.of("points", points));
     }
 
     // ============== 统计数据 ==============

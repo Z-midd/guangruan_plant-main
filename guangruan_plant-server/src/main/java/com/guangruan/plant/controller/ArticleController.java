@@ -40,7 +40,12 @@ public class ArticleController {
 
     @GetMapping("/{id}")
     public Result<Article> getById(@PathVariable Long id) {
-        return Result.success(articleService.getById(id));
+        Article article = articleService.getById(id);
+        if (article != null) {
+            article.setViews(article.getViews() + 1);
+            articleService.updateById(article);
+        }
+        return Result.success(article);
     }
 
     @PostMapping

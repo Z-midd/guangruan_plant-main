@@ -48,11 +48,11 @@ export default function Home() {
           <p className="text-xs text-slate-400 font-medium mt-0.5">广州软件学院绿植领养</p>
         </div>
         <div className="flex gap-4">
-          <button className="p-2 bg-white rounded-full shadow-sm border border-slate-100"><Search size={18} /></button>
-          <button className="p-2 bg-white rounded-full shadow-sm border border-slate-100 relative">
+          <Link to="/plants" className="p-2 bg-white rounded-full shadow-sm border border-slate-100"><Search size={18} /></Link>
+          <Link to="/notifications" className="p-2 bg-white rounded-full shadow-sm border border-slate-100 relative">
             <Bell size={18} />
             <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full border-2 border-white"></span>
-          </button>
+          </Link>
         </div>
       </header>
 
@@ -78,17 +78,17 @@ export default function Home() {
       {/* Categories / Quick Actions */}
       <section className="px-6 grid grid-cols-4 gap-4">
         {[
-          { label: '多肉', icon: '🌵', color: 'bg-orange-50' },
-          { label: '观叶', icon: '🌿', color: 'bg-emerald-50' },
-          { label: '净化', icon: '💨', color: 'bg-blue-50' },
-          { label: '花卉', icon: '🌸', color: 'bg-pink-50' },
+          { label: '多肉', icon: '🌵', color: 'bg-orange-50', category: '多肉植物' },
+          { label: '观叶', icon: '🌿', color: 'bg-emerald-50', category: '室内观叶' },
+          { label: '净化', icon: '💨', color: 'bg-blue-50', category: '空气净化' },
+          { label: '花卉', icon: '🌸', color: 'bg-pink-50', category: '花卉盆栽' },
         ].map((cat, i) => (
-          <button key={i} className="flex flex-col items-center gap-2">
+          <Link key={i} to={`/plants?category=${encodeURIComponent(cat.category)}`} className="flex flex-col items-center gap-2">
             <div className={`w-14 h-14 ${cat.color} rounded-2xl flex items-center justify-center text-2xl shadow-sm border border-white/50`}>
               {cat.icon}
             </div>
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{cat.label}</span>
-          </button>
+          </Link>
         ))}
       </section>
 
@@ -111,8 +111,8 @@ export default function Home() {
               className="flex-shrink-0 w-44 bg-white rounded-2xl p-3 shadow-md shadow-slate-100 border border-slate-50"
             >
               <Link to={`/plants/${plant.id}`}>
-                {plant.imageUrl ? (
-                  <img src={plant.imageUrl} className="w-full aspect-square object-cover rounded-xl mb-3" alt={plant.name} />
+                {plant.coverImage || plant.imageUrl ? (
+                  <img src={plant.coverImage || plant.imageUrl} className="w-full aspect-square object-cover rounded-xl mb-3" alt={plant.name} />
                 ) : (
                   <div className="w-full aspect-square bg-emerald-100 rounded-xl mb-3 flex items-center justify-center">
                     <span className="text-3xl">🌿</span>
@@ -141,11 +141,11 @@ export default function Home() {
         <div className="space-y-4">
           {activities.map((act) => (
             <Link key={act.id} to={`/activities/${act.id}`} className="block relative h-28 rounded-2xl overflow-hidden group">
-              <img src={act.imageUrl} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt={act.title} />
+              <img src={act.coverImage || act.imageUrl} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt={act.title} />
               <div className="absolute inset-0 bg-black/40 flex flex-col justify-center p-4">
                 <h4 className="font-bold text-white text-sm">{act.title}</h4>
                 <div className="flex items-center gap-2 mt-2 text-[10px] text-white/80">
-                  <span>{act.date}</span>
+                  <span>{act.startTime?.split(' ')[0] || act.startTime?.split('T')[0]}</span>
                   <span>|</span>
                   <span>{act.location}</span>
                 </div>
@@ -163,8 +163,8 @@ export default function Home() {
         </div>
         <div className="grid grid-cols-1 gap-4">
           {articles.map((article) => (
-            <Link key={article.id} to={`/knowledge/${article.id}`} className="flex gap-4 items-center bg-white p-3 rounded-2xl shadow-sm border border-slate-50">
-              <img src={article.imageUrl} className="w-20 h-20 rounded-xl object-cover shrink-0" alt={article.title} />
+            <Link key={article.id} to={`/knowledge?articleId=${article.id}`} className="flex gap-4 items-center bg-white p-3 rounded-2xl shadow-sm border border-slate-50">
+              <img src={article.coverImage || article.imageUrl} className="w-20 h-20 rounded-xl object-cover shrink-0" alt={article.title} />
               <div className="flex-1 min-w-0">
                 <h4 className="font-bold text-slate-800 text-xs line-clamp-1">{article.title}</h4>
                 <p className="text-[10px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">{article.summary}</p>

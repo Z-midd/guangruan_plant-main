@@ -1,0 +1,33 @@
+# Java / Maven
+*.class
+*.jar
+*.war
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.iml
+.idea/
+
+# Documents
+doc/
+
+# Node.js
+node_modules/
+dist/
+.playwright-mcp/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Upload images (keep static assets, ignore uploaded files)
+guangruan_plant-server/src/main/resources/static/images/avatars/
+guangruan_plant-server/src/main/resources/static/images/plants/829c5d7e*
+guangruan_plant-server/src/main/resources/static/images/plants/5088d20e*
+guangruan_plant-server/src/main/resources/static/images/diaries/
+guangruan_plant-server/src/main/resources/static/images/general/
+
+# Test files
+test_images/

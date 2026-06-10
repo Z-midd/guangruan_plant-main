@@ -1,18 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, Share2, Heart, Leaf, Droplets, Sun, Wind, X, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Share2, Heart, Leaf, Droplets, Sun, Wind, X, CheckCircle, Zap } from 'lucide-react';
 import { plantApi, adoptionApi } from '../../../api';
+import { useAuthStore } from '../../../store/useAuthStore';
 import type { Plant } from '../../types';
 
 export default function PlantDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuthStore();
+  const isVolunteer = user?.role === '志愿者';
 
   const [plant, setPlant] = useState<Plant | null>(null);
   const [loading, setLoading] = useState(true);
   const [applying, setApplying] = useState(false);
   const [applyReason, setApplyReason] = useState('');
+  const [applyPhone, setApplyPhone] = useState('');
+  const [agreed, setAgreed] = useState(false);
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [applied, setApplied] = useState(false);
 
@@ -79,10 +84,10 @@ export default function PlantDetail() {
     <div className="min-h-screen bg-white animate-in fade-in slide-in-from-bottom-4 duration-500 pb-24">
       {/* Top Banner */}
       <div className="relative h-[45vh]">
-        {plant.imageUrl ? (
-          <img src={plant.imageUrl} className="w-full h-full object-cover" alt={plant.name} />
+        {plant.coverImage || plant.imageUrl ? (
+          <img src={plant.coverImage || plant.imageUrl} className="w-full h-full object-cover" alt={plant.name} />
         ) : (
-          <div className="w-full h-full bg-emerald-100 flex items-center justify-center">
+          <div className="w-full h-full bg-gradient-to-br from-emerald-100 to-emerald-200 flex items-center justify-center">
             <span className="text-7xl">🌿</span>
           </div>
         )}
@@ -180,12 +185,22 @@ export default function PlantDetail() {
       </div>
 
       {/* Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-4 bg-white/80 backdrop-blur-md border-t border-slate-100 z-50">
+      <div className="fixed bottom-20 left-0 right-0 max-w-md mx-auto p-4 z-[60]">
+        {isVolunteer && (
+          <div className="mb-2 px-4 py-2 bg-purple-50 rounded-xl flex items-center gap-2">
+            <Zap size={14} className="text-purple-500 fill-purple-500" />
+            <span className="text-[10px] font-bold text-purple-600">志愿者特权：可直接领养，无需审核</span>
+          </div>
+        )}
         <button
           onClick={() => setShowApplyModal(true)}
-          className="w-full py-4 bg-emerald-500 text-white rounded-xl text-sm font-bold shadow-xl shadow-emerald-200 active:scale-95 transition-transform"
+          className={`w-full py-4 text-white rounded-2xl text-sm font-bold shadow-xl active:scale-95 transition-all ${
+            isVolunteer
+              ? 'bg-purple-500 shadow-purple-500/30 hover:bg-purple-600'
+              : 'bg-emerald-500 shadow-emerald-500/30 hover:bg-emerald-600'
+          }`}
         >
-          申请领养
+          {isVolunteer ? '⚡ 直接领取' : '申请领养'}
         </button>
       </div>
 
@@ -198,13 +213,13 @@ export default function PlantDetail() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowApplyModal(false)}
-              className="fixed inset-0 bg-black/40 z-[60] backdrop-blur-sm"
+              className="fixed inset-0 bg-black/40 z-[160] backdrop-blur-sm"
             />
             <motion.div
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-3xl z-[70] p-6 pb-10 shadow-2xl"
+              className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-3xl z-[170] p-6 pb-10 shadow-2xl"
             >
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-xl font-bold text-slate-900">领养申请</h2>
@@ -237,16 +252,18 @@ export default function PlantDetail() {
                     <input
                       type="tel"
                       placeholder="请输入手机号"
+                      value={applyPhone}
+                      onChange={(e) => setApplyPhone(e.target.value)}
                       className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl text-xs outline-none focus:border-emerald-500 transition-all font-medium"
                     />
                   </div>
                   <div className="flex items-center gap-2 px-1">
-                    <input type="checkbox" className="w-4 h-4 rounded text-emerald-500" />
+                    <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="w-4 h-4 rounded text-emerald-500" />
                     <span className="text-[10px] text-slate-400 font-medium">我已阅读并同意《绿植领养协议》</span>
                   </div>
                   <button
                     onClick={handleApply}
-                    disabled={applying}
+                    disabled={applying || !agreed}
                     className="w-full py-4 bg-emerald-500 text-white rounded-2xl text-sm font-bold shadow-xl shadow-emerald-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {applying ? '提交中...' : '提交申请'}

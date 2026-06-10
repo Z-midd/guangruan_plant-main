@@ -15,7 +15,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (user == null) {
             throw new IllegalArgumentException("用户不存在");
         }
-        int newPoints = user.getPoints() + points;
+        // 志愿者获得双倍积分
+        int actualPoints = points;
+        if (points > 0 && "志愿者".equals(user.getRole())) {
+            actualPoints = points * 2;
+        }
+        int newPoints = user.getPoints() + actualPoints;
         if (newPoints < 0) {
             throw new IllegalArgumentException("积分不足，无法扣减");
         }

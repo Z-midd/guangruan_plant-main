@@ -2,17 +2,20 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, Filter, ArrowLeft, Info, MapPin } from 'lucide-react';
 import { plantApi } from '../../../api';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { Plant } from '../../types';
 
 const CATEGORIES = ['全部', '室内观叶', '多肉植物', '空气净化', '花卉盆栽'];
 
 export default function Plants() {
-  const [activeCategory, setActiveCategory] = useState('全部');
+  const [searchParams] = useSearchParams();
+  const initialCategory = searchParams.get('category') || '全部';
+  const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [plants, setPlants] = useState<Plant[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showFilter, setShowFilter] = useState(true);
   const debounceTimer = useRef<ReturnType<typeof setTimeout>>();
 
   // Debounce search input
@@ -71,13 +74,13 @@ export default function Plants() {
               className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-100 rounded-2xl text-xs outline-none shadow-sm focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 transition-all font-medium"
             />
           </div>
-          <button className="p-2.5 bg-white border border-slate-100 rounded-2xl shadow-sm text-slate-400">
+          <button onClick={() => setShowFilter(!showFilter)} className={`p-2.5 border rounded-2xl shadow-sm transition-colors ${showFilter ? 'bg-emerald-50 border-emerald-200 text-emerald-500' : 'bg-white border-slate-100 text-slate-400'}`}>
             <Filter size={18} />
           </button>
         </div>
 
         {/* Categories Bar */}
-        <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
+        {showFilter && (<div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
@@ -91,7 +94,7 @@ export default function Plants() {
               {cat}
             </button>
           ))}
-        </div>
+        </div>)}
       </div>
 
       {/* Grid List */}
@@ -121,8 +124,8 @@ export default function Plants() {
                   className="block bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100 active:scale-95 transition-transform"
                 >
                   <div className="relative aspect-[4/5]">
-                    {plant.imageUrl ? (
-                      <img src={plant.imageUrl} className="w-full h-full object-cover" alt={plant.name} />
+                    {plant.coverImage || plant.imageUrl ? (
+                      <img src={plant.coverImage || plant.imageUrl} className="w-full h-full object-cover" alt={plant.name} />
                     ) : (
                       <div className="w-full h-full bg-emerald-100 flex items-center justify-center">
                         <span className="text-4xl">🌿</span>

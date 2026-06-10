@@ -8,6 +8,9 @@ const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   'upcoming': { label: '注册中', color: 'bg-emerald-500 text-white' },
   'ongoing': { label: '进行中', color: 'bg-blue-500 text-white' },
   'finished': { label: '已结束', color: 'bg-slate-400 text-white' },
+  '开放': { label: '报名中', color: 'bg-emerald-500 text-white' },
+  '关闭': { label: '已结束', color: 'bg-slate-400 text-white' },
+  '取消': { label: '已取消', color: 'bg-rose-400 text-white' },
 };
 
 export const Activities = () => {
@@ -69,7 +72,7 @@ export const Activities = () => {
             <Link key={act.id} to={`/activities/${act.id}`} className="block group">
               <div className="bg-white rounded-[40px] overflow-hidden shadow-sm border border-slate-50 relative">
                 <div className="relative h-56">
-                  <img src={act.imageUrl} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={act.title} />
+                  <img src={act.coverImage || act.imageUrl} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={act.title} />
                   <div className="absolute top-6 left-6 flex gap-2">
                     {getStatusBadge(act.status)}
                   </div>
@@ -78,7 +81,7 @@ export const Activities = () => {
                 <div className="p-8 space-y-6">
                   <div className="space-y-2">
                     <h3 className="text-xl font-bold text-slate-900 group-hover:text-emerald-500 transition-colors">{act.title}</h3>
-                    <p className="text-xs text-slate-400 leading-relaxed line-clamp-2">{act.summary}</p>
+                    <p className="text-xs text-slate-400 leading-relaxed line-clamp-2">{act.description}</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
@@ -88,7 +91,7 @@ export const Activities = () => {
                       </div>
                       <div className="flex flex-col">
                         <span className="text-[8px] text-slate-400 font-bold uppercase">活动日期</span>
-                        <span className="text-[10px] font-bold text-slate-700">{act.date}</span>
+                        <span className="text-[10px] font-bold text-slate-700">{act.startTime?.split(' ')[0] || act.startTime?.split('T')[0]}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
@@ -108,7 +111,7 @@ export const Activities = () => {
                         <Users size={12} />
                       </div>
                       <span className="text-[10px] font-bold text-slate-500">
-                        {act.enrolledCount || 0}/{act.maxParticipants || '∞'} 人
+                        {act.currentParticipants || 0}/{act.maxParticipants || '∞'} 人
                       </span>
                     </div>
                     <button className="flex items-center gap-2 text-[10px] font-bold text-emerald-500 uppercase tracking-widest bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-100 group-hover:bg-emerald-500 group-hover:text-white transition-all">

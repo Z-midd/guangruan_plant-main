@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.guangruan.plant.common.PageResult;
 import com.guangruan.plant.common.Result;
 import com.guangruan.plant.entity.Order;
+import com.guangruan.plant.entity.User;
+import com.guangruan.plant.mapper.UserMapper;
 import com.guangruan.plant.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class OrderController {
 
     private final OrderService orderService;
+    private final UserMapper userMapper;
 
     @GetMapping
     public Result<PageResult<Order>> list(
@@ -64,6 +67,13 @@ public class OrderController {
         }
         order.setStatus("已取消");
         orderService.updateById(order);
+
+        // 退还积分
+        User user = userMapper.selectById(order.getUserId());
+        if (user != null) {
+            user.setPoints(user.getPoints() + order.getPoints());
+            userMapper.updateById(user);
+        }
         return Result.success();
     }
 }
