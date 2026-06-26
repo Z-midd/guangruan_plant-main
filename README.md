@@ -10,6 +10,7 @@
 | **后端** | Spring Boot 3.3.5 + Java 21 + MyBatis-Plus 3.5.7 |
 | **数据库** | MySQL 8.0 |
 | **认证** | JWT (jjwt 0.12.6) |
+| **国际化** | react-i18next (前端) + Spring MessageSource (后端) |
 | **构建** | Maven + npm |
 
 ## 🚀 快速启动
@@ -78,6 +79,7 @@ npm run dev
 | 🏠 首页 | 搜索、通知、分类入口、热门绿植推荐、精彩活动、养护百科 |
 | 🌱 领养广场 | 绿植列表、分类筛选、搜索、查看详情、申请领养 |
 | 📅 校园活动 | 活动列表、查看详情、报名参与 |
+| 📝 我的活动 | 已报名活动管理、查看报名状态 |
 | 📖 养护百科 | 文章搜索、分类筛选、文章详情 |
 | 🛒 积分商城 | 商品列表、积分兑换、兑换记录 |
 | 👤 个人中心 | 资料编辑、头像上传、消息通知、领养记录、日记管理、积分兑换记录 |
@@ -95,6 +97,7 @@ npm run dev
 | 🛒 兑换管理 | 订单处理/取消 |
 | 🎁 商品管理 | CRUD、上下架、图片上传 |
 | 📝 日记管理 | 查看/删除 |
+| 🔒 安全日志 | 登录日志、操作日志查询 |
 
 ## 💡 积分系统
 
@@ -140,18 +143,27 @@ guangruan_plant-main/
 │   ├── src/
 │   │   ├── api/                     # API 接口封装
 │   │   ├── client/pages/            # 客户端页面
-│   │   ├── admin/                   # 管理后台
 │   │   ├── components/              # 公共组件
+│   │   ├── i18n/                    # 国际化资源 (zh-CN / en-US)
 │   │   └── store/                   # 状态管理
 │   └── public/images/               # 静态图片资源
+├── guangruan_plant-main/            # 管理后台 React 项目
+│   └── src/
+│       ├── api/                     # API 接口封装
+│       ├── pages/                   # 管理页面
+│       ├── components/              # 公共组件（含 LanguageSwitch）
+│       ├── i18n/                    # 国际化资源
+│       └── store/                   # 状态管理
 ├── guangruan_plant-server/          # 后端 Spring Boot 项目
 │   └── src/main/java/.../
 │       ├── controller/              # 控制器
 │       ├── entity/                  # 实体类
 │       ├── mapper/                  # MyBatis 接口
 │       ├── service/                 # 业务逻辑
-│       ├── config/                  # 配置类
-│       └── util/                    # 工具类
+│       ├── annotation/              # 自定义注解（操作日志）
+│       ├── aspect/                  # AOP 切面
+│       ├── config/                  # 配置类（含 I18nConfig）
+│       └── util/                    # 工具类（含 I18nUtil）
 └── README.md
 ```
 
@@ -175,6 +187,16 @@ guangruan_plant-main/
 
 ### 文件上传
 - `POST /api/upload` - 上传图片（dir: plants/articles/activities/products/avatars）
+
+### 日志接口（需 admin token）
+- `GET /api/logs/login` - 登录日志列表
+- `GET /api/logs/operation` - 操作日志列表
+
+## 🌍 国际化
+
+系统支持中英文切换，前端和后端均已适配：
+- **前端**：基于 react-i18next，语言切换组件 `LanguageSwitch` 可一键切换
+- **后端**：基于 Spring `MessageSource`，通过 `I18nUtil` 获取国际化消息
 
 ## 📝 更新日志
 
