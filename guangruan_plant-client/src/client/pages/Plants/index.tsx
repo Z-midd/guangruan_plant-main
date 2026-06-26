@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, Filter, ArrowLeft, Info, MapPin } from 'lucide-react';
+import { Search, Filter, ArrowLeft, MapPin, Bell } from 'lucide-react';
 import { plantApi } from '../../../api';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import type { Plant } from '../../types';
 
-const CATEGORIES = ['全部', '室内观叶', '多肉植物', '空气净化', '花卉盆栽'];
-
 export default function Plants() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
-  const initialCategory = searchParams.get('category') || '全部';
+  const initialCategory = searchParams.get('category') || t('plants.categories.all');
   const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -17,6 +17,23 @@ export default function Plants() {
   const [loading, setLoading] = useState(true);
   const [showFilter, setShowFilter] = useState(true);
   const debounceTimer = useRef<ReturnType<typeof setTimeout>>();
+
+  const CATEGORIES = [
+    t('plants.categories.all'),
+    t('plants.categories.foliage'),
+    t('plants.categories.succulent'),
+    t('plants.categories.purify'),
+    t('plants.categories.flower'),
+  ];
+
+  // Map translated category back to server category name for API calls
+  const categoryMap: Record<string, string> = {
+    [t('plants.categories.all')]: '全部',
+    [t('plants.categories.foliage')]: '室内观叶',
+    [t('plants.categories.succulent')]: '多肉植物',
+    [t('plants.categories.purify')]: '空气净化',
+    [t('plants.categories.flower')]: '花卉盆栽',
+  };
 
   // Debounce search input
   useEffect(() => {
@@ -37,8 +54,9 @@ export default function Plants() {
       setLoading(true);
       try {
         const params: Record<string, string | number | undefined> = { pageSize: 100 };
-        if (activeCategory !== '全部') {
-          params.category = activeCategory;
+        const serverCategory = categoryMap[activeCategory] || '全部';
+        if (serverCategory !== '全部') {
+          params.category = serverCategory;
         }
         if (debouncedSearch) {
           params.keyword = debouncedSearch;
@@ -59,8 +77,8 @@ export default function Plants() {
       {/* Search Header */}
       <div className="sticky top-0 bg-[#f8fafc]/80 backdrop-blur-md z-40 px-6 pt-8 pb-4 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">领养广场</h2>
-          <button className="text-xs font-bold text-emerald-500 uppercase tracking-widest px-3 py-1 bg-emerald-50 rounded-full border border-emerald-100">规则详情</button>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">{t('plants.title')}</h2>
+          <button className="text-xs font-bold text-emerald-500 uppercase tracking-widest px-3 py-1 bg-emerald-50 rounded-full border border-emerald-100">{t('plants.ruleDetails')}</button>
         </div>
 
         <div className="flex gap-3">
@@ -68,7 +86,7 @@ export default function Plants() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-emerald-500 transition-colors" size={16} />
             <input
               type="text"
-              placeholder="搜索你心仪的植物..."
+              placeholder={t('plants.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-100 rounded-2xl text-xs outline-none shadow-sm focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 transition-all font-medium"
@@ -106,7 +124,7 @@ export default function Plants() {
         ) : plants.length === 0 ? (
           <div className="col-span-2 flex flex-col items-center justify-center py-20 text-slate-400">
             <span className="text-5xl mb-4">🌿</span>
-            <p className="text-sm font-medium">暂无绿植</p>
+            <p className="text-sm font-medium">{t('plants.emptyTitle')}</p>
           </div>
         ) : (
           <AnimatePresence mode="popLayout">
@@ -138,12 +156,12 @@ export default function Plants() {
                   <div className="p-4">
                     <h3 className="font-bold text-slate-800 text-sm">{plant.name}</h3>
                     <div className="flex items-center gap-1 mt-1 text-[8px] text-slate-400 font-bold uppercase">
-                      <MapPin size={8} /> GZIST 校园基地
+                      <MapPin size={8} /> {t('plants.campusBase')}
                     </div>
                     <div className="mt-4 flex items-center justify-between">
                       <div className="flex flex-col">
-                        <span className="text-[8px] text-slate-400 font-bold uppercase">当前库存</span>
-                        <span className="text-xs font-bold text-emerald-500">{plant.stock} 盆</span>
+                        <span className="text-[8px] text-slate-400 font-bold uppercase">{t('plants.currentStock')}</span>
+                        <span className="text-xs font-bold text-emerald-500">{plant.stock} {t('common.stockUnit')}</span>
                       </div>
                       <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-500">
                         <ArrowLeft className="rotate-180" size={14} />

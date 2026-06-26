@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { Plus, Edit, Trash2, ArrowUpRight } from 'lucide-react';
 import { plantApi } from '../../api/plants';
@@ -7,10 +8,11 @@ import { Button, Card, StatusBadge, SearchBar, Pagination, Spinner, Empty, Confi
 import { cn } from '../../utils/cn';
 import { useModal } from '../../hooks/useModal';
 import { usePagination } from '../../hooks/usePagination';
-import { PLANT_CATEGORIES, PLANT_STATUS_MAP } from '../../config/constants';
+import { PLANT_CATEGORIES, PLANT_STATUS_MAP, CATEGORY_LABEL_MAP } from '../../config/constants';
 import PlantFormModal from './PlantFormModal';
 
 export default function PlantList() {
+  const { t } = useTranslation();
   const [plants, setPlants] = useState<Plant[]>([]);
   const [loading, setLoading] = useState(false);
   const [keyword, setKeyword] = useState('');
@@ -107,20 +109,20 @@ export default function PlantList() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-slate-800">绿植管理</h2>
+          <h2 className="text-lg font-bold text-slate-800">{t('plants.title')}</h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            管理绿植信息，支持上架/下架与库存追踪
+            {t('plants.subtitle')}
           </p>
         </div>
         <Button icon={Plus} onClick={handleNew}>
-          新增绿植
+          {t('plants.addPlant')}
         </Button>
       </div>
 
       {/* Filters */}
       <div className="flex items-center gap-4">
         <SearchBar
-          placeholder="搜索绿植名称..."
+          placeholder={t('plants.searchPlaceholder')}
           value={keyword}
           onChange={handleSearch}
         />
@@ -129,10 +131,10 @@ export default function PlantList() {
           onChange={handleCategoryChange}
           className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none text-sm"
         >
-          <option value="">全部分类</option>
+          <option value="">{t('common.allCategories')}</option>
           {PLANT_CATEGORIES.map((c) => (
             <option key={c} value={c}>
-              {c}
+              {t(CATEGORY_LABEL_MAP[c] || c)}
             </option>
           ))}
         </select>
@@ -143,20 +145,21 @@ export default function PlantList() {
         {loading ? (
           <Spinner />
         ) : plants.length === 0 ? (
-          <Empty text="暂无绿植数据" />
+          <Empty text={t('plants.noData')} />
         ) : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead className="bg-border-light text-[11px] text-slate-400 font-bold uppercase tracking-widest border-b border-border">
                   <tr>
-                    <th className="px-4 py-3">绿植名称</th>
-                    <th className="px-4 py-3">分类</th>
-                    <th className="px-4 py-3">库存</th>
-                    <th className="px-4 py-3">领养条件</th>
-                    <th className="px-4 py-3">领养次数</th>
-                    <th className="px-4 py-3">状态</th>
-                    <th className="px-4 py-3">操作</th>
+                    <th className="px-4 py-3">图片</th>
+                    <th className="px-4 py-3">{t('plants.colName')}</th>
+                    <th className="px-4 py-3">{t('plants.colCategory')}</th>
+                    <th className="px-4 py-3">{t('plants.colStock')}</th>
+                    <th className="px-4 py-3">{t('plants.colCondition')}</th>
+                    <th className="px-4 py-3">{t('plants.colAdoptionCount')}</th>
+                    <th className="px-4 py-3">{t('plants.colStatus')}</th>
+                    <th className="px-4 py-3">{t('plants.colActions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
@@ -165,6 +168,22 @@ export default function PlantList() {
                       key={plant.id}
                       className="hover:bg-slate-50 transition-colors"
                     >
+                      <td className="px-4 py-3">
+                        {plant.coverImage ? (
+                          <img
+                            src={plant.coverImage}
+                            alt={plant.name}
+                            className="w-12 h-12 object-cover rounded-lg border border-slate-200"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).style.display = 'none';
+                            }}
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-slate-300 text-[10px]">
+                            无图
+                          </div>
+                        )}
+                      </td>
                       <td className="px-4 py-3">
                         <div className="font-medium text-slate-700">
                           {plant.name}
@@ -175,7 +194,7 @@ export default function PlantList() {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3">{plant.category}</td>
+                      <td className="px-4 py-3">{t(CATEGORY_LABEL_MAP[plant.category] || plant.category)}</td>
                       <td className="px-4 py-3">
                         <span
                           className={cn(
@@ -196,7 +215,7 @@ export default function PlantList() {
                         <StatusBadge
                           type={plant.status === 1 ? 'success' : 'default'}
                         >
-                          {PLANT_STATUS_MAP[plant.status] || '未知'}
+                          {t(PLANT_STATUS_MAP[plant.status] || 'common.unknown')}
                         </StatusBadge>
                       </td>
                       <td className="px-4 py-3">
@@ -204,7 +223,7 @@ export default function PlantList() {
                           <button
                             onClick={() => handleEdit(plant)}
                             className="p-1.5 hover:bg-slate-100 rounded text-slate-400 hover:text-slate-600 transition-colors"
-                            title="编辑"
+                            title={t('common.edit')}
                           >
                             <Edit size={14} />
                           </button>
@@ -213,7 +232,7 @@ export default function PlantList() {
                               plant.id != null && setDeleteId(plant.id)
                             }
                             className="p-1.5 hover:bg-rose-50 rounded text-slate-400 hover:text-rose-500 transition-colors"
-                            title="删除"
+                            title={t('common.delete')}
                           >
                             <Trash2 size={14} />
                           </button>
@@ -222,7 +241,7 @@ export default function PlantList() {
                               plant.id != null && handleToggle(plant.id)
                             }
                             className="p-1.5 hover:bg-emerald-50 rounded text-slate-400 hover:text-emerald-500 transition-colors"
-                            title="切换状态"
+                            title={t('plants.toggleStatus')}
                           >
                             <ArrowUpRight size={14} />
                           </button>
@@ -254,11 +273,11 @@ export default function PlantList() {
       {/* Delete Confirm */}
       <ConfirmDialog
         open={deleteId != null}
-        title="删除绿植"
-        message="确定要删除该绿植吗？此操作不可撤销。"
+        title={t('plants.deleteTitle')}
+        message={t('plants.deleteMessage')}
         onConfirm={handleDelete}
         onCancel={() => setDeleteId(null)}
-        confirmText="删除"
+        confirmText={t('common.delete')}
         variant="danger"
       />
     </motion.div>

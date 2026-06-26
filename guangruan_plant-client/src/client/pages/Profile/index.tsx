@@ -4,23 +4,11 @@ import { Settings, ChevronRight, Package, Heart, Calendar, LogOut, Award, Clock,
 import { adoptionApi, diaryApi, profileApi, plantApi, uploadApi } from '../../../api';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { Link, useNavigate } from 'react-router-dom';
-
-const MenuItem = ({ icon: Icon, label, extra, to }: { icon: any, label: string, extra?: string, to?: string }) => (
-  <Link to={to || '#'} className="flex items-center justify-between py-4 group active:bg-slate-50 transition-colors px-2 rounded-xl">
-    <div className="flex items-center gap-4">
-      <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:text-emerald-500 group-hover:bg-emerald-50 transition-all">
-        <Icon size={20} />
-      </div>
-      <span className="text-sm font-bold text-slate-700 tracking-tight">{label}</span>
-    </div>
-    <div className="flex items-center gap-2">
-      {extra && <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">{extra}</span>}
-      <ChevronRight size={16} className="text-slate-300" />
-    </div>
-  </Link>
-);
+import { useTranslation } from 'react-i18next';
+import { LanguageSwitch } from '../../../components/LanguageSwitch';
 
 export const Profile = () => {
+  const { t } = useTranslation();
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
 
@@ -45,7 +33,6 @@ export const Profile = () => {
         const diaryRecords = diaryRes.data.data?.records || diaryRes.data.data || [];
         const diaryTotal = diaryRes.data.data?.total ?? diaryRecords.length;
 
-        // 获取植物图片
         const plantIds = [...new Set(adoptRecords.map((a: any) => a.plantId).filter(Boolean))] as number[];
         const plantMap: Record<number, string> = {};
         await Promise.all(plantIds.map(async (id: number) => {
@@ -85,8 +72,8 @@ export const Profile = () => {
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) return alert('请选择图片文件');
-    if (file.size > 5 * 1024 * 1024) return alert('文件大小不能超过5MB');
+    if (!file.type.startsWith('image/')) return alert(t('profile.selectImage'));
+    if (file.size > 5 * 1024 * 1024) return alert(t('profile.fileTooLarge'));
 
     setUploadingAvatar(true);
     try {
@@ -94,7 +81,7 @@ export const Profile = () => {
       const url = res.data.data;
       setEditForm(prev => ({ ...prev, avatar: url }));
     } catch (err) {
-      alert('头像上传失败');
+      alert(t('profile.avatarUploadFailed'));
     } finally {
       setUploadingAvatar(false);
     }
@@ -109,7 +96,7 @@ export const Profile = () => {
       setShowSettings(false);
     } catch (err) {
       console.error(err);
-      alert('保存失败，请重试');
+      alert(t('profile.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -121,20 +108,19 @@ export const Profile = () => {
   const initials = displayName.charAt(0) || '?';
 
   const getAdoptionStatusBadge = (status: string) => {
-    const map: Record<string, string> = {
-      'approved': '养护中',
-      '已通过': '养护中',
-      'pending': '审核中',
-      '待审核': '审核中',
-      'rejected': '已拒绝',
-      '已驳回': '已拒绝',
-      'returned': '已归还',
+    const map: Record<string, { label: string; colorClass: string }> = {
+      'approved': { label: t('profile.status.caring'), colorClass: 'bg-emerald-500' },
+      '已通过': { label: t('profile.status.caring'), colorClass: 'bg-emerald-500' },
+      'pending': { label: t('profile.status.pending'), colorClass: 'bg-orange-500' },
+      '待审核': { label: t('profile.status.pending'), colorClass: 'bg-orange-500' },
+      'rejected': { label: t('profile.status.rejected'), colorClass: 'bg-rose-500' },
+      '已驳回': { label: t('profile.status.rejected'), colorClass: 'bg-rose-500' },
+      'returned': { label: t('profile.status.returned'), colorClass: 'bg-slate-500' },
     };
-    const label = map[status] || status;
-    const colorClass = status === 'approved' ? 'bg-emerald-500' : 'bg-orange-500';
+    const cfg = map[status] || { label: status, colorClass: 'bg-slate-500' };
     return (
-      <span className={`px-2 py-0.5 rounded text-[8px] font-bold text-white uppercase tracking-widest ${colorClass}`}>
-        {label}
+      <span className={`px-2 py-0.5 rounded text-[8px] font-bold text-white uppercase tracking-widest ${cfg.colorClass}`}>
+        {cfg.label}
       </span>
     );
   };
@@ -158,32 +144,35 @@ export const Profile = () => {
               </div>
             </div>
             <div>
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">{displayName || '用户'}</h2>
+              <h2 className="text-xl font-bold text-slate-900 tracking-tight">{displayName || t('profile.user')}</h2>
               <div className="flex items-center gap-2 mt-1">
                 <span className={`px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-widest ${
                   user?.role === '志愿者' ? 'bg-purple-50 text-purple-600' : 'bg-emerald-50 text-emerald-600'
                 }`}>
-                  {user?.role === '志愿者' ? '🌱 志愿者' : '校园领养人'}
+                  {user?.role === '志愿者' ? `🌱 ${t('profile.volunteer')}` : t('profile.campusAdopter')}
                 </span>
                 {user?.role === '志愿者' && (
                   <span className="px-2 py-0.5 bg-amber-50 text-amber-600 rounded text-[8px] font-bold uppercase tracking-widest">
-                    积分翻倍
+                    {t('profile.doublePoints')}
                   </span>
                 )}
               </div>
             </div>
           </div>
-          <button onClick={openSettings} className="p-2 bg-slate-50 rounded-full text-slate-400 hover:text-slate-600">
-            <Settings size={20} />
-          </button>
+          <div className="flex items-center gap-2">
+            <LanguageSwitch />
+            <button onClick={openSettings} className="p-2 bg-slate-50 rounded-full text-slate-400 hover:text-slate-600">
+              <Settings size={20} />
+            </button>
+          </div>
         </div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: '我的积分', value: userPoints, color: 'text-orange-500' },
-            { label: '领养植物', value: adoptionCount, color: 'text-emerald-500' },
-            { label: '生长日记', value: diaryCount, color: 'text-blue-500' },
+            { label: t('profile.myPoints'), value: userPoints, color: 'text-orange-500' },
+            { label: t('profile.adoptPlants'), value: adoptionCount, color: 'text-emerald-500' },
+            { label: t('profile.growthDiary'), value: diaryCount, color: 'text-blue-500' },
           ].map((stat, i) => (
             <div key={i} className="flex flex-col items-center gap-1">
               <span className={stat.color + " text-lg font-bold"}>{String(stat.value)}</span>
@@ -198,8 +187,8 @@ export const Profile = () => {
         {/* Adoption Status Summary */}
         <div className="bg-white rounded-[32px] p-6 shadow-sm border border-slate-50 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest">我的领养动态</h3>
-            <Link to="/adoption-records" className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">查看全部</Link>
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest">{t('profile.myAdoptionStatus')}</h3>
+            <Link to="/adoption-records" className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{t('profile.viewAll')}</Link>
           </div>
           <div className="flex gap-4 overflow-x-auto no-scrollbar py-2">
             {loadingRecords ? (
@@ -208,7 +197,7 @@ export const Profile = () => {
               </div>
             ) : adoptions.length === 0 ? (
               <div className="text-center w-full py-6 text-slate-400">
-                <p className="text-[10px] font-bold uppercase tracking-widest">暂无领养记录</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest">{t('profile.noAdoption')}</p>
               </div>
             ) : (
               adoptions.map((record: any) => (
@@ -231,22 +220,23 @@ export const Profile = () => {
             )}
             <Link to="/plants" className="flex-shrink-0 w-32 aspect-square rounded-2xl border-2 border-dashed border-slate-100 flex flex-col items-center justify-center gap-2 text-slate-300 active:bg-slate-50 transition-colors">
               <Package size={20} />
-              <span className="text-[8px] font-bold uppercase tracking-widest text-center">去领养<br/>新绿植</span>
+              <span className="text-[8px] font-bold uppercase tracking-widest text-center whitespace-pre-line">{t('profile.adoptNew')}</span>
             </Link>
           </div>
         </div>
 
         {/* Menu Group */}
         <div className="bg-white rounded-[32px] p-6 shadow-sm border border-slate-50 space-y-2">
-           <MenuItem icon={Bell} label="消息通知" to="/notifications" />
-           <MenuItem icon={Package} label="生长日记库" extra={`${diaryCount} 篇记录`} to="/diaries" />
-           <MenuItem icon={Clock} label="积分兑换记录" to="/orders" />
-           <MenuItem icon={Heart} label="我的领养记录" extra={`${adoptionCount} 条记录`} to="/adoption-records" />
+           <MenuItem icon={Bell} label={t('profile.notifications')} to="/notifications" />
+           <MenuItem icon={Package} label={t('profile.diaryLibrary')} extra={t('profile.diaryCount', { count: diaryCount })} to="/diaries" />
+           <MenuItem icon={Clock} label={t('profile.pointsExchange')} to="/orders" />
+           <MenuItem icon={Heart} label={t('profile.myAdoption')} extra={t('profile.adoptionCount', { count: adoptionCount })} to="/adoption-records" />
+           <MenuItem icon={Calendar} label={t('profile.myActivities')} to="/my-activities" />
         </div>
 
         <div className="bg-white rounded-[32px] p-6 shadow-sm border border-slate-50 space-y-2">
            <button onClick={handleLogout} className="w-full text-left">
-            <MenuItem icon={LogOut} label="退出系统" />
+            <MenuItem icon={LogOut} label={t('profile.logout')} />
            </button>
         </div>
 
@@ -260,15 +250,15 @@ export const Profile = () => {
         <div className="fixed inset-0 bg-black/50 z-[150] flex items-end justify-center">
           <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} className="bg-white rounded-t-[32px] w-full max-w-md max-h-[85vh] overflow-y-auto p-6 pt-4">
             <div className="flex items-center justify-between mb-4 sticky top-0 bg-white pt-1">
-              <h3 className="font-bold text-slate-800">编辑个人资料</h3>
+              <h3 className="font-bold text-slate-800">{t('profile.editProfile')}</h3>
               <button onClick={() => setShowSettings(false)} className="p-1 text-slate-400"><X size={20} /></button>
             </div>
             <div className="space-y-4">
-              {/* 头像上传 */}
+              {/* Avatar Upload */}
               <div className="flex flex-col items-center gap-3">
                 <div className="relative">
                   {editForm.avatar ? (
-                    <img src={editForm.avatar} className="w-20 h-20 rounded-full object-cover border-4 border-emerald-100" alt="头像" />
+                    <img src={editForm.avatar} className="w-20 h-20 rounded-full object-cover border-4 border-emerald-100" alt="Avatar" />
                   ) : (
                     <div className="w-20 h-20 rounded-full border-4 border-emerald-100 bg-emerald-50 flex items-center justify-center">
                       <span className="text-2xl font-bold text-emerald-600">{(editForm.name || '?').charAt(0)}</span>
@@ -279,28 +269,28 @@ export const Profile = () => {
                     <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
                   </label>
                 </div>
-                {uploadingAvatar && <p className="text-xs text-emerald-500">上传中...</p>}
-                <p className="text-[10px] text-slate-400">点击相机图标更换头像</p>
+                {uploadingAvatar && <p className="text-xs text-emerald-500">{t('common.uploading')}</p>}
+                <p className="text-[10px] text-slate-400">{t('profile.changeAvatar')}</p>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">姓名</label>
-                <input value={editForm.name} onChange={e => setEditForm({ ...editForm, name: e.target.value })} placeholder="姓名"
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">{t('profile.name')}</label>
+                <input value={editForm.name} onChange={e => setEditForm({ ...editForm, name: e.target.value })} placeholder={t('profile.name')}
                   className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:border-emerald-500" />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">邮箱</label>
-                <input value={editForm.email} onChange={e => setEditForm({ ...editForm, email: e.target.value })} placeholder="邮箱"
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">{t('profile.email')}</label>
+                <input value={editForm.email} onChange={e => setEditForm({ ...editForm, email: e.target.value })} placeholder={t('profile.email')}
                   className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:border-emerald-500" />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">手机号</label>
-                <input value={editForm.phone} onChange={e => setEditForm({ ...editForm, phone: e.target.value })} placeholder="手机号"
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">{t('profile.phone')}</label>
+                <input value={editForm.phone} onChange={e => setEditForm({ ...editForm, phone: e.target.value })} placeholder={t('profile.phone')}
                   className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:border-emerald-500" />
               </div>
               <button onClick={handleSaveProfile} disabled={saving}
                 className="w-full py-3 bg-emerald-500 text-white font-bold text-sm rounded-xl disabled:opacity-50 hover:bg-emerald-600 transition-colors">
-                {saving ? '保存中...' : '保存修改'}
+                {saving ? t('common.saving') : t('profile.saveChanges')}
               </button>
             </div>
           </motion.div>
@@ -309,3 +299,18 @@ export const Profile = () => {
     </div>
   );
 };
+
+const MenuItem = ({ icon: Icon, label, extra, to }: { icon: any, label: string, extra?: string, to?: string }) => (
+  <Link to={to || '#'} className="flex items-center justify-between py-4 group active:bg-slate-50 transition-colors px-2 rounded-xl">
+    <div className="flex items-center gap-4">
+      <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:text-emerald-500 group-hover:bg-emerald-50 transition-all">
+        <Icon size={20} />
+      </div>
+      <span className="text-sm font-bold text-slate-700 tracking-tight">{label}</span>
+    </div>
+    <div className="flex items-center gap-2">
+      {extra && <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">{extra}</span>}
+      <ChevronRight size={16} className="text-slate-300" />
+    </div>
+  </Link>
+);

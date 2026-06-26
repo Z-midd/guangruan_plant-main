@@ -1,5 +1,6 @@
 package com.guangruan.plant.config;
 
+import com.guangruan.plant.util.I18nUtil;
 import com.guangruan.plant.util.JwtUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,7 +21,7 @@ public class JwtInterceptor implements HandlerInterceptor {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             response.setStatus(401);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"code\":401,\"message\":\"未授权，请先登录\",\"data\":null}");
+            response.getWriter().write("{\"code\":401,\"message\":\"" + I18nUtil.get("auth.unauthorized") + "\",\"data\":null}");
             return false;
         }
 
@@ -53,7 +54,7 @@ public class JwtInterceptor implements HandlerInterceptor {
             if (uri.startsWith("/api/client") && !"user".equals(role) && !"volunteer".equals(role)) {
                 response.setStatus(403);
                 response.setContentType("application/json;charset=UTF-8");
-                response.getWriter().write("{\"code\":403,\"message\":\"权限不足，需要普通用户权限\",\"data\":null}");
+                response.getWriter().write("{\"code\":403,\"message\":\"" + I18nUtil.get("auth.forbidden_user") + "\",\"data\":null}");
                 return false;
             }
 
@@ -64,7 +65,7 @@ public class JwtInterceptor implements HandlerInterceptor {
             if (isManagedResource && !"admin".equals(role) && !"volunteer".equals(role)) {
                 response.setStatus(403);
                 response.setContentType("application/json;charset=UTF-8");
-                response.getWriter().write("{\"code\":403,\"message\":\"权限不足，需要管理员或志愿者权限\",\"data\":null}");
+                response.getWriter().write("{\"code\":403,\"message\":\"" + I18nUtil.get("auth.forbidden_admin") + "\",\"data\":null}");
                 return false;
             }
 
@@ -72,7 +73,7 @@ public class JwtInterceptor implements HandlerInterceptor {
         } catch (Exception e) {
             response.setStatus(401);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"code\":401,\"message\":\"token无效或已过期\",\"data\":null}");
+            response.getWriter().write("{\"code\":401,\"message\":\"" + I18nUtil.get("auth.token_invalid") + "\",\"data\":null}");
             return false;
         }
     }

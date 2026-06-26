@@ -11,6 +11,8 @@ client.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  const lang = localStorage.getItem('i18n_lang') || 'zh-CN';
+  config.headers['Accept-Language'] = lang === 'en-US' ? 'en-US' : 'zh-CN';
   return config;
 });
 

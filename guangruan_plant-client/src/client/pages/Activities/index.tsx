@@ -3,19 +3,21 @@ import { motion } from 'motion/react';
 import { Calendar, MapPin, Users, ChevronRight, Bookmark } from 'lucide-react';
 import { activityApi } from '../../../api';
 import { Link } from 'react-router-dom';
-
-const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  'upcoming': { label: '注册中', color: 'bg-emerald-500 text-white' },
-  'ongoing': { label: '进行中', color: 'bg-blue-500 text-white' },
-  'finished': { label: '已结束', color: 'bg-slate-400 text-white' },
-  '开放': { label: '报名中', color: 'bg-emerald-500 text-white' },
-  '关闭': { label: '已结束', color: 'bg-slate-400 text-white' },
-  '取消': { label: '已取消', color: 'bg-rose-400 text-white' },
-};
+import { useTranslation } from 'react-i18next';
 
 export const Activities = () => {
+  const { t } = useTranslation();
   const [activities, setActivities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
+    'upcoming': { label: t('activities.status.registering'), color: 'bg-emerald-500 text-white' },
+    'ongoing': { label: t('activities.status.ongoing'), color: 'bg-blue-500 text-white' },
+    'finished': { label: t('activities.status.finished'), color: 'bg-slate-400 text-white' },
+    '开放': { label: t('activities.status.open'), color: 'bg-emerald-500 text-white' },
+    '关闭': { label: t('activities.status.closed'), color: 'bg-slate-400 text-white' },
+    '取消': { label: t('activities.status.cancelled'), color: 'bg-rose-400 text-white' },
+  };
 
   useEffect(() => {
     const fetchActivities = async () => {
@@ -48,8 +50,8 @@ export const Activities = () => {
       {/* Header */}
       <div className="sticky top-0 bg-[#f8fafc]/80 backdrop-blur-md z-40 px-6 pt-12 pb-6 flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">校园活动</h2>
-          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">参与活动 赢取丰厚积分</p>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">{t('activities.title')}</h2>
+          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">{t('activities.subtitle')}</p>
         </div>
         <button className="p-2.5 bg-white shadow-sm border border-slate-100 rounded-full text-slate-400">
           <Bookmark size={20} />
@@ -65,7 +67,7 @@ export const Activities = () => {
         ) : activities.length === 0 ? (
           <div className="text-center py-20 text-slate-400">
             <Calendar size={40} className="mx-auto mb-3 opacity-30" />
-            <p className="text-xs font-bold uppercase tracking-widest">暂无活动</p>
+            <p className="text-xs font-bold uppercase tracking-widest">{t('activities.emptyTitle')}</p>
           </div>
         ) : (
           activities.map((act: any) => (
@@ -90,7 +92,7 @@ export const Activities = () => {
                         <Calendar size={14} />
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-[8px] text-slate-400 font-bold uppercase">活动日期</span>
+                        <span className="text-[8px] text-slate-400 font-bold uppercase">{t('activities.activityDate')}</span>
                         <span className="text-[10px] font-bold text-slate-700">{act.startTime?.split(' ')[0] || act.startTime?.split('T')[0]}</span>
                       </div>
                     </div>
@@ -99,7 +101,7 @@ export const Activities = () => {
                         <MapPin size={14} />
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-[8px] text-slate-400 font-bold uppercase">活动地点</span>
+                        <span className="text-[8px] text-slate-400 font-bold uppercase">{t('activities.activityLocation')}</span>
                         <span className="text-[10px] font-bold text-slate-700 truncate max-w-[80px]">{act.location}</span>
                       </div>
                     </div>
@@ -111,11 +113,11 @@ export const Activities = () => {
                         <Users size={12} />
                       </div>
                       <span className="text-[10px] font-bold text-slate-500">
-                        {act.currentParticipants || 0}/{act.maxParticipants || '∞'} 人
+                        {act.currentParticipants || 0}/{act.maxParticipants || '∞'} {t('common.people')}
                       </span>
                     </div>
                     <button className="flex items-center gap-2 text-[10px] font-bold text-emerald-500 uppercase tracking-widest bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-100 group-hover:bg-emerald-500 group-hover:text-white transition-all">
-                      详情 / 报名 <ChevronRight size={12} />
+                      {t('activities.detailEnroll')} <ChevronRight size={12} />
                     </button>
                   </div>
                 </div>

@@ -16,7 +16,7 @@ export const uploadApi = {
 export const authApi = {
   login: (username: string, password: string) =>
     client.post('/client/auth/login', { username, password }),
-  register: (data: { studentNo: string; name: string; password: string; email?: string; phone?: string }) =>
+  register: (data: { studentNo: string; name: string; password: string; email?: string; phone?: string; role?: string }) =>
     client.post('/client/auth/register', data),
 };
 
@@ -72,6 +72,12 @@ export const activityApi = {
     client.get(`/activities/${id}`),
   enroll: (id: number | string) =>
     client.post(`/client/activities/${id}/enroll`),
+  checkEnrolled: (id: number | string) =>
+    client.get(`/client/activities/${id}/enrolled`),
+  myList: (params?: { page?: number; pageSize?: number }) =>
+    client.get('/client/activities/my', { params: { page: 1, pageSize: 20, ...params } }),
+  cancelEnroll: (id: number | string) =>
+    client.delete(`/client/activities/${id}/cancel`),
 };
 
 // ============== 积分商品 ==============

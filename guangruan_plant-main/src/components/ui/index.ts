@@ -7,3 +7,4 @@ export { StatusBadge } from './StatusBadge';
 export type { BadgeType } from './StatusBadge';
 export { SearchBar } from './SearchBar';
 export { Spinner, Empty } from './Spinner';
+export { ImageUpload } from './ImageUpload';

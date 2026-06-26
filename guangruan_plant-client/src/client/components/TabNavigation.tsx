@@ -2,17 +2,20 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Home, Sprout, BookOpen, ShoppingBag, Calendar, User } from 'lucide-react';
 import { clsx } from 'clsx';
-
-const TABS = [
-  { path: '/home', icon: Home, label: '首页' },
-  { path: '/plants', icon: Sprout, label: '领养' },
-  { path: '/activities', icon: Calendar, label: '活动' },
-  { path: '/knowledge', icon: BookOpen, label: '科普' },
-  { path: '/mall', icon: ShoppingBag, label: '商城' },
-  { path: '/profile', icon: User, label: '我的' },
-];
+import { useTranslation } from 'react-i18next';
 
 export const TabNavigation = () => {
+  const { t } = useTranslation();
+
+  const TABS = [
+    { path: '/home', icon: Home, label: t('tabs.home') },
+    { path: '/plants', icon: Sprout, label: t('tabs.plants') },
+    { path: '/activities', icon: Calendar, label: t('tabs.activities') },
+    { path: '/knowledge', icon: BookOpen, label: t('tabs.knowledge') },
+    { path: '/mall', icon: ShoppingBag, label: t('tabs.mall') },
+    { path: '/profile', icon: User, label: t('tabs.profile') },
+  ];
+
   return (
     <nav className="fixed bottom-0 left-0 right-0 h-[64px] bg-white/95 backdrop-blur-xl border-t border-slate-100/50 flex items-center justify-around px-1 z-[100] shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
       {TABS.map((tab) => (

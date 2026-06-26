@@ -17,6 +17,7 @@ import OrdersPage from './client/pages/Orders';
 import AdoptionRecordsPage from './client/pages/AdoptionRecords';
 import DiariesPage from './client/pages/Diaries';
 import NotificationsPage from './client/pages/Notifications';
+import MyActivitiesPage from './client/pages/MyActivities';
 
 const App = () => {
   const { isAuthenticated, loading, checkToken } = useAuthStore();
@@ -51,6 +52,7 @@ const App = () => {
           <Route path="adoption-records" element={<AdoptionRecordsPage />} />
           <Route path="diaries" element={<DiariesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="my-activities" element={<MyActivitiesPage />} />
         </Route>
         <Route path="/login" element={isAuthenticated ? <Navigate to="/home" /> : <Login />} />
         <Route path="/register" element={isAuthenticated ? <Navigate to="/home" /> : <RegisterPage />} />

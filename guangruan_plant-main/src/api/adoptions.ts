@@ -14,4 +14,7 @@ export const adoptionApi = {
 
   reject: (id: number, rejectReason: string) =>
     client.put<ApiResult<null>>(`/adoptions/${id}/reject`, { rejectReason }),
+
+  delete: (id: number) =>
+    client.delete<ApiResult<null>>(`/adoptions/${id}`),
 };

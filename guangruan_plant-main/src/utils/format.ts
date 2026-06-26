@@ -1,3 +1,8 @@
+export const format = {
+  date: formatDate,
+  datetime: formatDateTime,
+};
+
 export function formatDate(dateStr?: string) {
   if (!dateStr) return '-';
   return dateStr.split('T')[0];
@@ -9,7 +14,9 @@ export function formatDateTime(dateStr?: string) {
 }
 
 export function today() {
-  return new Date().toLocaleDateString('zh-CN', {
+  const lang = localStorage.getItem('i18n_lang') || 'zh-CN';
+  const locale = lang === 'zh-CN' ? 'zh-CN' : 'en-US';
+  return new Date().toLocaleDateString(locale, {
     year: 'numeric', month: 'long', day: 'numeric', weekday: 'long',
   });
 }

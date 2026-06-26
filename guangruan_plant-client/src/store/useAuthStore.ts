@@ -18,7 +18,7 @@ interface AuthState {
   user: User | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<void>;
-  register: (data: { studentNo: string; name: string; password: string; email?: string; phone?: string }) => Promise<void>;
+  register: (data: { studentNo: string; name: string; password: string; email?: string; phone?: string; role?: string }) => Promise<void>;
   logout: () => void;
   checkToken: () => Promise<void>;
   refreshProfile: () => Promise<void>;

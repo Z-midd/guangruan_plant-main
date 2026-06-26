@@ -3,9 +3,11 @@ import { motion } from 'motion/react';
 import { Search, Bell, Flame, ArrowRight, Star } from 'lucide-react';
 import { plantApi, activityApi, articleApi } from '../../../api';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import type { Plant, Activity, Article } from '../../types';
 
 export default function Home() {
+  const { t } = useTranslation();
   const [plants, setPlants] = useState<Plant[]>([]);
   const [activities, setActivities] = useState<Activity[]>([]);
   const [articles, setArticles] = useState<Article[]>([]);
@@ -44,8 +46,8 @@ export default function Home() {
       {/* Header */}
       <header className="px-6 pt-8 pb-4 flex items-center justify-between sticky top-0 bg-[#f8fafc]/80 backdrop-blur-md z-40">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">发现绿色</h1>
-          <p className="text-xs text-slate-400 font-medium mt-0.5">广州软件学院绿植领养</p>
+          <h1 className="text-xl font-bold text-slate-900">{t('home.title')}</h1>
+          <p className="text-xs text-slate-400 font-medium mt-0.5">{t('home.subtitle')}</p>
         </div>
         <div className="flex gap-4">
           <Link to="/plants" className="p-2 bg-white rounded-full shadow-sm border border-slate-100"><Search size={18} /></Link>
@@ -56,7 +58,7 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Hero Carousel (Simplified as one big card for prototype) */}
+      {/* Hero Carousel */}
       <section className="px-6">
         <motion.div
           whileTap={{ scale: 0.98 }}
@@ -68,9 +70,9 @@ export default function Home() {
             alt="Hero"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-6">
-            <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mb-1">年度盛典</span>
-            <h2 className="text-xl font-bold text-white">毕业季绿植领养专题</h2>
-            <p className="text-xs text-white/70 mt-1">带走一份回忆，留下满园生机。</p>
+            <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mb-1">{t('home.heroBadge')}</span>
+            <h2 className="text-xl font-bold text-white">{t('home.heroTitle')}</h2>
+            <p className="text-xs text-white/70 mt-1">{t('home.heroDesc')}</p>
           </div>
         </motion.div>
       </section>
@@ -78,10 +80,10 @@ export default function Home() {
       {/* Categories / Quick Actions */}
       <section className="px-6 grid grid-cols-4 gap-4">
         {[
-          { label: '多肉', icon: '🌵', color: 'bg-orange-50', category: '多肉植物' },
-          { label: '观叶', icon: '🌿', color: 'bg-emerald-50', category: '室内观叶' },
-          { label: '净化', icon: '💨', color: 'bg-blue-50', category: '空气净化' },
-          { label: '花卉', icon: '🌸', color: 'bg-pink-50', category: '花卉盆栽' },
+          { label: t('home.categories.succulent'), icon: '🌵', color: 'bg-orange-50', category: '多肉植物' },
+          { label: t('home.categories.foliage'), icon: '🌿', color: 'bg-emerald-50', category: '室内观叶' },
+          { label: t('home.categories.purify'), icon: '💨', color: 'bg-blue-50', category: '空气净化' },
+          { label: t('home.categories.flower'), icon: '🌸', color: 'bg-pink-50', category: '花卉盆栽' },
         ].map((cat, i) => (
           <Link key={i} to={`/plants?category=${encodeURIComponent(cat.category)}`} className="flex flex-col items-center gap-2">
             <div className={`w-14 h-14 ${cat.color} rounded-2xl flex items-center justify-center text-2xl shadow-sm border border-white/50`}>
@@ -97,10 +99,10 @@ export default function Home() {
         <div className="px-6 flex items-center justify-between">
           <h3 className="font-bold text-slate-800 flex items-center gap-2">
             <Flame size={18} className="text-orange-500" />
-            热门推荐
+            {t('home.hotRecommend')}
           </h3>
           <Link to="/plants" className="text-xs text-emerald-500 font-bold flex items-center gap-1">
-            查看更多 <ArrowRight size={12} />
+            {t('home.viewMore')} <ArrowRight size={12} />
           </Link>
         </div>
         <div className="flex overflow-x-auto gap-4 px-6 pb-4 no-scrollbar">
@@ -121,7 +123,7 @@ export default function Home() {
                 <h4 className="font-bold text-slate-800 text-sm truncate">{plant.name}</h4>
                 <p className="text-[10px] text-slate-400 mt-0.5">{plant.category}</p>
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-500">库存 {plant.stock}</span>
+                  <span className="text-xs font-bold text-emerald-500">{t('common.stock')} {plant.stock}</span>
                   <button className="w-6 h-6 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center">
                     <Star size={12} fill="currentColor" />
                   </button>
@@ -135,8 +137,8 @@ export default function Home() {
       {/* Hot Activities */}
       <section className="px-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-slate-800">精彩活动</h3>
-          <Link to="/activities" className="text-xs text-slate-400 font-medium">全部</Link>
+          <h3 className="font-bold text-slate-800">{t('home.hotActivities')}</h3>
+          <Link to="/activities" className="text-xs text-slate-400 font-medium">{t('home.all')}</Link>
         </div>
         <div className="space-y-4">
           {activities.map((act) => (
@@ -158,8 +160,8 @@ export default function Home() {
       {/* Maintenance Guide */}
       <section className="px-6 pb-8 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-slate-800">养护百科</h3>
-          <Link to="/knowledge" className="text-xs text-slate-400 font-medium">去学习</Link>
+          <h3 className="font-bold text-slate-800">{t('home.maintenanceGuide')}</h3>
+          <Link to="/knowledge" className="text-xs text-slate-400 font-medium">{t('home.goLearn')}</Link>
         </div>
         <div className="grid grid-cols-1 gap-4">
           {articles.map((article) => (
@@ -170,7 +172,7 @@ export default function Home() {
                 <p className="text-[10px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">{article.summary}</p>
                 <div className="flex items-center gap-3 mt-2 text-[10px] text-slate-300 font-bold uppercase tracking-wider">
                   <span>{article.author}</span>
-                  <span>{article.views} 阅读</span>
+                  <span>{t('home.views', { count: article.views })}</span>
                 </div>
               </div>
             </Link>

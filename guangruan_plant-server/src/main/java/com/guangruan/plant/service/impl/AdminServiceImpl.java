@@ -11,6 +11,7 @@ import com.guangruan.plant.entity.Activity;
 import com.guangruan.plant.mapper.ActivityMapper;
 import com.guangruan.plant.entity.Admin;
 import com.guangruan.plant.service.AdminService;
+import com.guangruan.plant.util.I18nUtil;
 import com.guangruan.plant.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,28 +34,28 @@ public class AdminServiceImpl extends ServiceImpl<AdminMapper, Admin> implements
         Admin admin = getOne(new LambdaQueryWrapper<Admin>()
                 .eq(Admin::getUsername, username));
         if (admin == null || admin.getStatus() != 1) {
-            throw new IllegalArgumentException("账号或密码错误");
+            throw new IllegalArgumentException(I18nUtil.get("auth.invalid_credentials"));
         }
         String md5Password = DigestUtils.md5DigestAsHex(password.getBytes(StandardCharsets.UTF_8));
         if (!admin.getPassword().equals(md5Password)) {
-            throw new IllegalArgumentException("账号或密码错误");
+            throw new IllegalArgumentException(I18nUtil.get("auth.invalid_credentials"));
         }
         return JwtUtil.generateToken(admin.getId(), admin.getUsername());
     }
 
     public void register(String username, String password, String name, String phone) {
         if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("用户名不能为空");
+            throw new IllegalArgumentException(I18nUtil.get("auth.username_required"));
         }
         if (password == null || password.isBlank()) {
-            throw new IllegalArgumentException("密码不能为空");
+            throw new IllegalArgumentException(I18nUtil.get("auth.password_required"));
         }
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("姓名不能为空");
+            throw new IllegalArgumentException(I18nUtil.get("auth.name_required"));
         }
         long count = count(new LambdaQueryWrapper<Admin>().eq(Admin::getUsername, username));
         if (count > 0) {
-            throw new IllegalArgumentException("该用户名已被注册");
+            throw new IllegalArgumentException(I18nUtil.get("auth.username_exists"));
         }
         Admin admin = new Admin();
         admin.setUsername(username);

@@ -3,15 +3,22 @@ import { motion } from 'motion/react';
 import { Calendar, MapPin, Users, ArrowLeft, Clock, User, Share2 } from 'lucide-react';
 import { activityApi } from '../../../api';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function ActivityDetail() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const [activity, setActivity] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [enrolled, setEnrolled] = useState(false);
+  const [enrolling, setEnrolling] = useState(false);
 
   useEffect(() => {
-    if (id) fetchActivity(id);
+    if (id) {
+      fetchActivity(id);
+      checkEnrolled(id);
+    }
   }, [id]);
 
   const fetchActivity = async (actId: string) => {
@@ -26,13 +33,25 @@ export default function ActivityDetail() {
     }
   };
 
+  const checkEnrolled = async (actId: string) => {
+    try {
+      const res = await activityApi.checkEnrolled(actId);
+      setEnrolled(res.data.data?.enrolled || false);
+    } catch {}
+  };
+
   const handleEnroll = async () => {
     try {
+      setEnrolling(true);
       const res = await activityApi.enroll(id!);
       const points = res.data.data?.points || 0;
-      alert(`报名成功！获得 ${points} 积分奖励`);
+      setEnrolled(true);
+      alert(t('activityDetail.enrollSuccess', { points }));
+      fetchActivity(id!);
     } catch (err: any) {
-      alert(err?.response?.data?.message || '报名失败');
+      alert(err?.response?.data?.message || t('activityDetail.enrollFailed'));
+    } finally {
+      setEnrolling(false);
     }
   };
 
@@ -47,9 +66,9 @@ export default function ActivityDetail() {
   if (!activity) {
     return (
       <div className="min-h-screen bg-[#f8fafc] flex flex-col items-center justify-center">
-        <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">活动不存在</p>
+        <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">{t('activityDetail.notFound')}</p>
         <button onClick={() => navigate(-1)} className="mt-4 px-6 py-2 bg-emerald-500 text-white text-xs font-bold rounded-xl">
-          返回
+          {t('common.back')}
         </button>
       </div>
     );
@@ -57,9 +76,9 @@ export default function ActivityDetail() {
 
   const getStatusBadge = (status: string) => {
     const map: Record<string, { label: string; color: string }> = {
-      '开放': { label: '报名中', color: 'bg-emerald-500 text-white' },
-      '关闭': { label: '已结束', color: 'bg-slate-400 text-white' },
-      '取消': { label: '已取消', color: 'bg-rose-400 text-white' },
+      '开放': { label: t('activities.status.open'), color: 'bg-emerald-500 text-white' },
+      '关闭': { label: t('activities.status.closed'), color: 'bg-slate-400 text-white' },
+      '取消': { label: t('activities.status.cancelled'), color: 'bg-rose-400 text-white' },
     };
     const cfg = map[status] || { label: status, color: 'bg-slate-400 text-white' };
     return (
@@ -72,10 +91,15 @@ export default function ActivityDetail() {
   return (
     <div className="min-h-screen bg-[#f8fafc]">
       {/* Hero */}
-      <div className="relative h-72 bg-gradient-to-b from-emerald-100 to-emerald-50">
-        <div className="absolute inset-0 flex items-center justify-center text-emerald-200">
-          <Calendar size={80} />
-        </div>
+      <div className="relative h-72 overflow-hidden">
+        {activity.coverImage ? (
+          <img src={activity.coverImage} className="w-full h-full object-cover" alt={activity.title} />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-b from-emerald-100 to-emerald-50 flex items-center justify-center text-emerald-200">
+            <Calendar size={80} />
+          </div>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
         <div className="absolute top-12 left-6 right-6 flex items-center justify-between">
           <button onClick={() => navigate(-1)} className="p-2 bg-white/80 backdrop-blur-sm shadow-sm rounded-full text-slate-600">
             <ArrowLeft size={20} />
@@ -104,7 +128,7 @@ export default function ActivityDetail() {
                 <Calendar size={16} />
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 font-bold uppercase">开始时间</p>
+                <p className="text-[10px] text-slate-400 font-bold uppercase">{t('activityDetail.startTime')}</p>
                 <p className="text-xs font-bold text-slate-700">{activity.startTime?.split('T')[0] || activity.date}</p>
               </div>
             </div>
@@ -113,7 +137,7 @@ export default function ActivityDetail() {
                 <Clock size={16} />
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 font-bold uppercase">结束时间</p>
+                <p className="text-[10px] text-slate-400 font-bold uppercase">{t('activityDetail.endTime')}</p>
                 <p className="text-xs font-bold text-slate-700">{activity.endTime?.split('T')[0] || ''}</p>
               </div>
             </div>
@@ -122,7 +146,7 @@ export default function ActivityDetail() {
                 <MapPin size={16} />
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 font-bold uppercase">活动地点</p>
+                <p className="text-[10px] text-slate-400 font-bold uppercase">{t('activityDetail.location')}</p>
                 <p className="text-xs font-bold text-slate-700">{activity.location}</p>
               </div>
             </div>
@@ -131,16 +155,16 @@ export default function ActivityDetail() {
                 <Users size={16} />
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 font-bold uppercase">参与人数</p>
+                <p className="text-[10px] text-slate-400 font-bold uppercase">{t('activityDetail.participants')}</p>
                 <p className="text-xs font-bold text-slate-700">
-                  {activity.currentParticipants || 0}/{activity.maxParticipants || '不限'}
+                  {activity.currentParticipants || 0}/{activity.maxParticipants || t('common.unlimited')}
                 </p>
               </div>
             </div>
           </div>
 
           <div className="border-t border-slate-50 pt-4">
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-3">活动详情</p>
+            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-3">{t('activityDetail.details')}</p>
             <div className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">
               {activity.description}
             </div>
@@ -155,7 +179,7 @@ export default function ActivityDetail() {
                 <User size={14} />
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 font-bold uppercase">组织者</p>
+                <p className="text-[10px] text-slate-400 font-bold uppercase">{t('activityDetail.organizer')}</p>
                 <p className="text-xs font-bold text-slate-700">{activity.organizer}</p>
               </div>
             </div>
@@ -165,13 +189,17 @@ export default function ActivityDetail() {
 
       {/* Bottom Action */}
       <div className="px-6 py-8">
-        {activity.status === '开放' ? (
-          <button onClick={handleEnroll} className="w-full py-4 bg-emerald-500 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all">
-            立即报名
+        {enrolled ? (
+          <button disabled className="w-full py-4 bg-emerald-100 text-emerald-600 font-bold text-sm rounded-2xl">
+            {t('activityDetail.alreadyEnrolled')}
+          </button>
+        ) : activity.status === '开放' ? (
+          <button onClick={handleEnroll} disabled={enrolling} className="w-full py-4 bg-emerald-500 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all disabled:opacity-60">
+            {enrolling ? t('common.loading') : t('activityDetail.enrollNow')}
           </button>
         ) : (
           <button disabled className="w-full py-4 bg-slate-100 text-slate-400 font-bold text-sm rounded-2xl">
-            {activity.status === '关闭' ? '活动已结束' : '活动已取消'}
+            {activity.status === '关闭' ? t('activityDetail.activityEnded') : t('activityDetail.activityCancelled')}
           </button>
         )}
       </div>

@@ -257,3 +257,44 @@ INSERT INTO `order_info` (`user_id`, `user_name`, `product_id`, `product_name`, 
 (1, '张三', 1, '自动浇水球', 50, '待处理', '2024-05-14 10:30:00'),
 (2, '李四', 2, '多肉专用营养土（2kg）', 80, '已完成', '2024-05-13 15:20:00'),
 (3, '王五', 3, '精美手绘花盆', 120, '待处理', '2024-05-14 09:00:00');
+
+-- ============================================
+-- 10. 登录日志表
+-- ============================================
+DROP TABLE IF EXISTS `login_log`;
+CREATE TABLE `login_log` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `username` VARCHAR(50) NOT NULL COMMENT '用户名',
+    `ip` VARCHAR(50) DEFAULT NULL COMMENT '登录IP',
+    `login_type` VARCHAR(20) NOT NULL COMMENT '登录类型：admin/user',
+    `status` TINYINT NOT NULL COMMENT '状态：1成功 0失败',
+    `message` VARCHAR(200) DEFAULT NULL COMMENT '提示消息',
+    `user_agent` VARCHAR(500) DEFAULT NULL COMMENT '浏览器信息',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_username` (`username`),
+    KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='登录日志表';
+
+-- ============================================
+-- 11. 操作日志表
+-- ============================================
+DROP TABLE IF EXISTS `operation_log`;
+CREATE TABLE `operation_log` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `user_id` BIGINT DEFAULT NULL COMMENT '操作人ID',
+    `username` VARCHAR(50) DEFAULT NULL COMMENT '操作人用户名',
+    `user_type` VARCHAR(20) DEFAULT NULL COMMENT '用户类型：admin/user',
+    `operation` VARCHAR(100) NOT NULL COMMENT '操作类型',
+    `method` VARCHAR(10) DEFAULT NULL COMMENT '请求方法',
+    `url` VARCHAR(500) DEFAULT NULL COMMENT '请求URL',
+    `params` TEXT COMMENT '请求参数',
+    `ip` VARCHAR(50) DEFAULT NULL COMMENT '操作IP',
+    `status` TINYINT NOT NULL DEFAULT 1 COMMENT '状态：1成功 0失败',
+    `error_msg` TEXT COMMENT '错误消息',
+    `duration` INT DEFAULT NULL COMMENT '耗时(ms)',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='操作日志表';

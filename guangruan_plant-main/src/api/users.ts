@@ -23,4 +23,7 @@ export const userApi = {
 
   adjustPoints: (id: number, points: number) =>
     client.put<ApiResult<null>>(`/users/${id}/points`, { points }),
+
+  resetPassword: (id: number, newPassword: string) =>
+    client.put<ApiResult<null>>(`/users/${id}/reset-password`, { newPassword }),
 };

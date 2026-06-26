@@ -5,6 +5,7 @@ import { storage } from '../utils/storage';
 interface AuthState {
   isLoggedIn: boolean;
   adminName: string;
+  adminAvatar: string;
   loading: boolean;
   login: (username: string, password: string) => Promise<string>;
   register: (username: string, password: string, name: string, phone: string) => Promise<void>;
@@ -15,6 +16,7 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set) => ({
   isLoggedIn: false,
   adminName: '管理员',
+  adminAvatar: '',
   loading: true,
 
   login: async (username, password) => {
@@ -22,7 +24,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     storage.setToken(res.data.data.token);
     const infoRes = await authApi.getInfo();
     const name = infoRes.data.data?.name || username;
-    set({ isLoggedIn: true, adminName: name });
+    const avatar = infoRes.data.data?.avatar || '';
+    set({ isLoggedIn: true, adminName: name, adminAvatar: avatar });
     return name;
   },
 
@@ -32,7 +35,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   logout: () => {
     storage.removeToken();
-    set({ isLoggedIn: false, adminName: '管理员' });
+    set({ isLoggedIn: false, adminName: '管理员', adminAvatar: '' });
   },
 
   checkToken: async () => {
@@ -43,7 +46,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
     try {
       const res = await authApi.getInfo();
-      set({ isLoggedIn: true, adminName: res.data.data?.name || '管理员', loading: false });
+      const data = res.data.data;
+      set({ isLoggedIn: true, adminName: data?.name || '管理员', adminAvatar: data?.avatar || '', loading: false });
     } catch {
       storage.removeToken();
       set({ loading: false });

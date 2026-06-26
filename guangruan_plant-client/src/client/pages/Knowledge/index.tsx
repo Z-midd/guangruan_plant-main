@@ -1,23 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, BookOpen, Eye, Clock, Bookmark, ArrowLeft, Sparkles, TrendingUp } from 'lucide-react';
+import { Search, BookOpen, Eye, Clock, Bookmark, ArrowLeft, Sparkles } from 'lucide-react';
 import { articleApi } from '../../../api';
-
-const CATEGORIES = ['全部', '新手必看', '养护指南', '常见病害', '校园生活'];
-
-const CATEGORY_COLORS: Record<string, string> = {
-  '新手必看': 'from-amber-400 to-orange-500',
-  '养护指南': 'from-emerald-400 to-teal-500',
-  '常见病害': 'from-rose-400 to-pink-500',
-  '校园生活': 'from-blue-400 to-indigo-500',
-};
+import { useTranslation } from 'react-i18next';
 
 export const Knowledge = () => {
+  const { t } = useTranslation();
   const [articles, setArticles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedArticle, setSelectedArticle] = useState<any>(null);
-  const [activeCategory, setActiveCategory] = useState('全部');
+  const [activeCategory, setActiveCategory] = useState(t('knowledge.categories.all'));
   const [searchQuery, setSearchQuery] = useState('');
+
+  const CATEGORIES = [
+    t('knowledge.categories.all'),
+    t('knowledge.categories.beginner'),
+    t('knowledge.categories.careGuide'),
+    t('knowledge.categories.disease'),
+    t('knowledge.categories.campus'),
+  ];
+
+  const CATEGORY_COLORS: Record<string, string> = {
+    [t('knowledge.categories.beginner')]: 'from-amber-400 to-orange-500',
+    [t('knowledge.categories.careGuide')]: 'from-emerald-400 to-teal-500',
+    [t('knowledge.categories.disease')]: 'from-rose-400 to-pink-500',
+    [t('knowledge.categories.campus')]: 'from-blue-400 to-indigo-500',
+  };
+
+  // Map translated category to server category
+  const categoryToServer: Record<string, string> = {
+    [t('knowledge.categories.all')]: '全部',
+    [t('knowledge.categories.beginner')]: '新手必看',
+    [t('knowledge.categories.careGuide')]: '养护指南',
+    [t('knowledge.categories.disease')]: '常见病害',
+    [t('knowledge.categories.campus')]: '校园生活',
+  };
 
   useEffect(() => {
     const fetchArticles = async () => {
@@ -37,7 +54,8 @@ export const Knowledge = () => {
   }, []);
 
   const filteredArticles = articles.filter((a: any) => {
-    const matchCategory = activeCategory === '全部' || a.category === activeCategory;
+    const serverCategory = categoryToServer[activeCategory] || '全部';
+    const matchCategory = serverCategory === '全部' || a.category === serverCategory;
     const matchSearch = !searchQuery || a.title?.toLowerCase().includes(searchQuery.toLowerCase());
     return matchCategory && matchSearch;
   });
@@ -70,7 +88,6 @@ export const Knowledge = () => {
 
         {/* Content */}
         <div className="px-6 py-6 space-y-6">
-          {/* Author & Meta */}
           <div className="flex items-center justify-between py-4 border-b border-slate-100">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-bold text-sm">
@@ -78,7 +95,7 @@ export const Knowledge = () => {
               </div>
               <div>
                 <p className="text-sm font-bold text-slate-800">{selectedArticle.author}</p>
-                <p className="text-[10px] text-slate-400">{selectedArticle.createTime?.split('T')[0] || '今天'}</p>
+                <p className="text-[10px] text-slate-400">{selectedArticle.createTime?.split('T')[0] || ''}</p>
               </div>
             </div>
             <div className="flex items-center gap-4 text-slate-400">
@@ -87,10 +104,9 @@ export const Knowledge = () => {
             </div>
           </div>
 
-          {/* Article Content */}
           <div
             className="prose prose-lg max-w-none text-slate-600 leading-relaxed [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-slate-800 [&_h2]:mt-6 [&_h2]:mb-4 [&_p]:mb-4 [&_p]:text-sm [&_ul]:list-disc [&_ul]:pl-6"
-            dangerouslySetInnerHTML={{ __html: selectedArticle.content || '<p>暂无内容</p>' }}
+            dangerouslySetInnerHTML={{ __html: selectedArticle.content || `<p>${t('common.noContent')}</p>` }}
           />
         </div>
       </div>
@@ -104,8 +120,8 @@ export const Knowledge = () => {
       <div className="px-6 pt-12 pb-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">养护百科</h1>
-            <p className="text-xs text-slate-400 mt-1">学习专业的绿植养护知识</p>
+            <h1 className="text-2xl font-bold text-slate-900">{t('knowledge.title')}</h1>
+            <p className="text-xs text-slate-400 mt-1">{t('knowledge.subtitle')}</p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30">
             <BookOpen size={22} />
@@ -117,7 +133,7 @@ export const Knowledge = () => {
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
           <input
             type="text"
-            placeholder="搜索文章..."
+            placeholder={t('knowledge.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-12 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-sm"
@@ -125,7 +141,7 @@ export const Knowledge = () => {
         </div>
 
         {/* Featured Article */}
-        {articles.length > 0 && !searchQuery && activeCategory === '全部' && (
+        {articles.length > 0 && !searchQuery && activeCategory === t('knowledge.categories.all') && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -141,7 +157,7 @@ export const Knowledge = () => {
             <div className="absolute bottom-0 left-0 right-0 p-6">
               <div className="flex items-center gap-2 mb-2">
                 <Sparkles size={12} className="text-emerald-400" />
-                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">今日推荐</span>
+                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">{t('knowledge.todayRecommend')}</span>
               </div>
               <h3 className="text-lg font-bold text-white leading-tight">{articles[0].title}</h3>
               <p className="text-xs text-white/60 mt-2 line-clamp-1">{articles[0].summary}</p>
@@ -178,7 +194,7 @@ export const Knowledge = () => {
             <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
               <BookOpen size={32} className="text-slate-300" />
             </div>
-            <p className="text-sm font-bold text-slate-400">暂无文章</p>
+            <p className="text-sm font-bold text-slate-400">{t('knowledge.noArticle')}</p>
           </div>
         ) : (
           <div className="space-y-4">

@@ -7,7 +7,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 
-type PageKey = 'dashboard' | 'plants' | 'adoptions' | 'articles' | 'activities' | 'diaries' | 'users' | 'points';
+type PageKey = 'dashboard' | 'plants' | 'adoptions' | 'articles' | 'activities' | 'diaries' | 'users' | 'points' | 'security';
 
 interface LayoutProps {
   children: (page: PageKey) => React.ReactNode;

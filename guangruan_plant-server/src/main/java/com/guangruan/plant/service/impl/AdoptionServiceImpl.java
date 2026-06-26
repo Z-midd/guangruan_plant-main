@@ -8,6 +8,7 @@ import com.guangruan.plant.mapper.AdoptionMapper;
 import com.guangruan.plant.mapper.PlantMapper;
 import com.guangruan.plant.mapper.UserMapper;
 import com.guangruan.plant.service.AdoptionService;
+import com.guangruan.plant.util.I18nUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,10 +27,10 @@ public class AdoptionServiceImpl extends ServiceImpl<AdoptionMapper, Adoption> i
     public void approve(Long id) {
         Adoption adoption = getById(id);
         if (adoption == null) {
-            throw new IllegalArgumentException("申请不存在");
+            throw new IllegalArgumentException(I18nUtil.get("adoption.not_found"));
         }
         if (!"待审核".equals(adoption.getStatus())) {
-            throw new IllegalArgumentException("该申请已处理，无法重复审核");
+            throw new IllegalArgumentException(I18nUtil.get("adoption.already_processed"));
         }
         adoption.setStatus("已通过");
         adoption.setReviewTime(LocalDateTime.now());
@@ -58,10 +59,10 @@ public class AdoptionServiceImpl extends ServiceImpl<AdoptionMapper, Adoption> i
     public void reject(Long id, String rejectReason) {
         Adoption adoption = getById(id);
         if (adoption == null) {
-            throw new IllegalArgumentException("申请不存在");
+            throw new IllegalArgumentException(I18nUtil.get("adoption.not_found"));
         }
         if (!"待审核".equals(adoption.getStatus())) {
-            throw new IllegalArgumentException("该申请已处理，无法重复审核");
+            throw new IllegalArgumentException(I18nUtil.get("adoption.already_processed"));
         }
         adoption.setStatus("已驳回");
         adoption.setRejectReason(rejectReason);

@@ -1,17 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ShoppingBag, Star, Zap, Gift, ChevronRight, Package, Sparkles, X } from 'lucide-react';
+import { ShoppingBag, Zap, Gift, ChevronRight, Package, Sparkles, X } from 'lucide-react';
 import { productApi, orderApi } from '../../../api';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { Link } from 'react-router-dom';
-
-const ORDER_STATUS_MAP: Record<string, { label: string; color: string }> = {
-  '待处理': { label: '待处理', color: 'bg-amber-100 text-amber-700 border-amber-200' },
-  '已完成': { label: '已完成', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
-  '已取消': { label: '已取消', color: 'bg-slate-100 text-slate-500 border-slate-200' },
-};
+import { useTranslation } from 'react-i18next';
 
 export const Mall = () => {
+  const { t } = useTranslation();
   const { user } = useAuthStore();
   const [products, setProducts] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
@@ -19,6 +15,12 @@ export const Mall = () => {
   const [exchanging, setExchanging] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [showConfirm, setShowConfirm] = useState(false);
+
+  const ORDER_STATUS_MAP: Record<string, { label: string; color: string }> = {
+    '待处理': { label: t('mall.status.pending'), color: 'bg-amber-100 text-amber-700 border-amber-200' },
+    '已完成': { label: t('mall.status.completed'), color: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
+    '已取消': { label: t('mall.status.cancelled'), color: 'bg-slate-100 text-slate-500 border-slate-200' },
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -46,7 +48,6 @@ export const Mall = () => {
       await orderApi.create(String(selectedProduct.id));
       setShowConfirm(false);
       setSelectedProduct(null);
-      // Refresh
       const [prodRes, orderRes] = await Promise.all([
         productApi.list({ pageSize: 50, status: 1 }),
         orderApi.myList({ pageSize: 20 }),
@@ -55,7 +56,7 @@ export const Mall = () => {
       setOrders(orderRes.data.data?.records || []);
       try { await useAuthStore.getState().refreshProfile(); } catch {}
     } catch (err: any) {
-      alert(err?.response?.data?.message || '兑换失败');
+      alert(err?.response?.data?.message || t('mall.exchangeFailed'));
     } finally {
       setExchanging(null);
     }
@@ -77,13 +78,13 @@ export const Mall = () => {
       <div className="px-6 pt-12 pb-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">积分商城</h1>
-            <p className="text-xs text-slate-400 mt-1">用积分兑换精美好物</p>
+            <h1 className="text-2xl font-bold text-slate-900">{t('mall.title')}</h1>
+            <p className="text-xs text-slate-400 mt-1">{t('mall.subtitle')}</p>
           </div>
           <div className="flex items-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white px-4 py-2 rounded-2xl shadow-lg shadow-amber-500/30">
             <Zap size={14} className="fill-white" />
             <span className="text-sm font-bold">{userPoints}</span>
-            <span className="text-[10px] font-medium opacity-80">积分</span>
+            <span className="text-[10px] font-medium opacity-80">{t('common.points')}</span>
           </div>
         </div>
 
@@ -94,10 +95,10 @@ export const Mall = () => {
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-4">
               <Gift size={18} className="text-emerald-200" />
-              <span className="text-xs font-medium text-emerald-200">我的积分</span>
+              <span className="text-xs font-medium text-emerald-200">{t('mall.myPoints')}</span>
             </div>
             <p className="text-4xl font-bold mb-1">{userPoints}</p>
-            <p className="text-[10px] text-emerald-200">坚持养绿，积分翻倍</p>
+            <p className="text-[10px] text-emerald-200">{t('mall.keepGreen')}</p>
           </div>
         </div>
       </div>
@@ -107,10 +108,10 @@ export const Mall = () => {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Sparkles size={16} className="text-emerald-500" />
-            <h3 className="text-sm font-bold text-slate-800">养护精选</h3>
+            <h3 className="text-sm font-bold text-slate-800">{t('mall.curatedPicks')}</h3>
           </div>
           <Link to="/orders" className="text-xs text-emerald-500 font-bold flex items-center gap-1">
-            兑换记录 <ChevronRight size={14} />
+            {t('mall.exchangeRecords')} <ChevronRight size={14} />
           </Link>
         </div>
 
@@ -123,7 +124,7 @@ export const Mall = () => {
             <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
               <ShoppingBag size={32} className="text-slate-300" />
             </div>
-            <p className="text-sm font-bold text-slate-400">暂无商品</p>
+            <p className="text-sm font-bold text-slate-400">{t('mall.noProduct')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4">
@@ -139,7 +140,7 @@ export const Mall = () => {
                       setSelectedProduct(product);
                       setShowConfirm(true);
                     } else {
-                      alert(`积分不足！需要 ${product.points} 积分，当前仅有 ${userPoints} 积分`);
+                      alert(t('mall.insufficientAlert', { required: product.points, current: userPoints }));
                     }
                   }}
                 >
@@ -153,7 +154,7 @@ export const Mall = () => {
                     )}
                     {!canAfford && (
                       <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                        <span className="text-white text-xs font-bold bg-black/50 px-3 py-1 rounded-full">积分不足</span>
+                        <span className="text-white text-xs font-bold bg-black/50 px-3 py-1 rounded-full">{t('mall.insufficientPoints')}</span>
                       </div>
                     )}
                   </div>
@@ -169,7 +170,7 @@ export const Mall = () => {
                           ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
                           : 'bg-slate-100 text-slate-400'
                       }`}>
-                        {canAfford ? '兑换' : '不足'}
+                        {canAfford ? t('mall.exchange') : t('mall.insufficient')}
                       </button>
                     </div>
                   </div>
@@ -184,8 +185,8 @@ export const Mall = () => {
       {recentOrders.length > 0 && (
         <div className="px-6 pb-24">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-slate-800">最近兑换</h3>
-            <Link to="/orders" className="text-xs text-slate-400 font-bold">查看全部</Link>
+            <h3 className="text-sm font-bold text-slate-800">{t('mall.recentExchanges')}</h3>
+            <Link to="/orders" className="text-xs text-slate-400 font-bold">{t('common.viewAll')}</Link>
           </div>
           <div className="space-y-3">
             {recentOrders.map((order: any) => (
@@ -200,7 +201,7 @@ export const Mall = () => {
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className="text-xs font-bold text-amber-600">{order.points} 积分</span>
+                  <span className="text-xs font-bold text-amber-600">{order.points} {t('common.points')}</span>
                   {getStatusBadge(order.status)}
                 </div>
               </div>
@@ -227,7 +228,7 @@ export const Mall = () => {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-bold text-slate-800">确认兑换</h3>
+                <h3 className="text-lg font-bold text-slate-800">{t('mall.confirmExchange')}</h3>
                 <button onClick={() => setShowConfirm(false)} className="p-2 hover:bg-slate-100 rounded-full"><X size={18} /></button>
               </div>
 
@@ -240,13 +241,13 @@ export const Mall = () => {
                   )}
                   <div>
                     <h4 className="font-bold text-slate-800">{selectedProduct.name}</h4>
-                    <p className="text-xs text-slate-400 mt-1">库存 {selectedProduct.stock}</p>
+                    <p className="text-xs text-slate-400 mt-1">{t('common.stock')} {selectedProduct.stock}</p>
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center justify-between mb-6 py-4 border-y border-slate-100">
-                <span className="text-sm text-slate-500">消耗积分</span>
+                <span className="text-sm text-slate-500">{t('mall.exchangeCost')}</span>
                 <div className="flex items-center gap-1">
                   <Zap size={16} className="text-amber-500 fill-amber-500" />
                   <span className="text-2xl font-bold text-amber-600">{selectedProduct.points}</span>
@@ -254,8 +255,8 @@ export const Mall = () => {
               </div>
 
               <div className="flex items-center justify-between text-xs text-slate-400 mb-6">
-                <span>当前积分: {userPoints}</span>
-                <span>兑换后: {userPoints - selectedProduct.points}</span>
+                <span>{t('mall.currentPoints')}: {userPoints}</span>
+                <span>{t('mall.afterExchange')}: {userPoints - selectedProduct.points}</span>
               </div>
 
               <button
@@ -263,7 +264,7 @@ export const Mall = () => {
                 disabled={!!exchanging}
                 className="w-full py-4 bg-emerald-500 text-white font-bold rounded-2xl shadow-lg shadow-emerald-500/30 hover:bg-emerald-600 transition-all disabled:opacity-50 active:scale-[0.98]"
               >
-                {exchanging ? '兑换中...' : '确认兑换'}
+                {exchanging ? t('mall.exchangeSubmitting') : t('mall.exchangeConfirm')}
               </button>
             </motion.div>
           </motion.div>

@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { plantApi } from '../../api/plants';
 import type { Plant } from '../../types';
-import { Button, Modal } from '../../components/ui';
-import { PLANT_CATEGORIES } from '../../config/constants';
+import { Button, Modal, ImageUpload } from '../../components/ui';
+import { PLANT_CATEGORIES, CATEGORY_LABEL_MAP } from '../../config/constants';
 
 interface PlantFormModalProps {
   open: boolean;
@@ -29,6 +30,7 @@ export default function PlantFormModal({
   onSuccess,
   plant,
 }: PlantFormModalProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<Plant>({ ...DEFAULT_FORM });
   const [saving, setSaving] = useState(false);
 
@@ -74,62 +76,62 @@ export default function PlantFormModal({
 
   return (
     <Modal
-      title={plant ? '编辑绿植' : '新增绿植'}
+      title={plant ? t('plants.editPlant') : t('plants.addPlant')}
       open={open}
       onClose={onClose}
       wide
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        {/* 绿植名称 */}
+        {/* Name */}
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-            绿植名称 <span className="text-rose-400">*</span>
+            {t('plants.fieldName')} <span className="text-rose-400">*</span>
           </label>
           <input
             type="text"
             value={form.name}
             onChange={(e) => setField('name', e.target.value)}
-            placeholder="请输入绿植名称"
+            placeholder={t('plants.placeholderName')}
             className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg outline-none text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
           />
         </div>
 
-        {/* 学名 */}
+        {/* Scientific Name */}
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-            学名
+            {t('plants.fieldScientificName')}
           </label>
           <input
             type="text"
             value={form.scientificName || ''}
             onChange={(e) => setField('scientificName', e.target.value)}
-            placeholder="请输入学名（选填）"
+            placeholder={t('plants.placeholderScientific')}
             className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg outline-none text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
           />
         </div>
 
-        {/* 所属分类 & 库存数量 */}
+        {/* Category & Stock */}
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-              所属分类
+              {t('plants.fieldCategory')}
             </label>
             <select
               value={form.category}
               onChange={(e) => setField('category', e.target.value)}
               className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg outline-none text-sm"
             >
-              <option value="">请选择分类</option>
+              <option value="">{t('plants.placeholderCategory')}</option>
               {PLANT_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {t(CATEGORY_LABEL_MAP[c] || c)}
                 </option>
               ))}
             </select>
           </div>
           <div>
             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-              库存数量
+              {t('plants.fieldStock')}
             </label>
             <input
               type="number"
@@ -143,10 +145,10 @@ export default function PlantFormModal({
           </div>
         </div>
 
-        {/* 状态 */}
+        {/* Status */}
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-            状态
+            {t('common.status')}
           </label>
           <div className="flex items-center gap-6">
             <label className="flex items-center gap-2 cursor-pointer">
@@ -157,7 +159,7 @@ export default function PlantFormModal({
                 onChange={() => setField('status', 1)}
                 className="accent-emerald-500"
               />
-              <span className="text-sm text-slate-600">上架</span>
+              <span className="text-sm text-slate-600">{t('status.onShelf')}</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -167,34 +169,47 @@ export default function PlantFormModal({
                 onChange={() => setField('status', 0)}
                 className="accent-emerald-500"
               />
-              <span className="text-sm text-slate-600">下架</span>
+              <span className="text-sm text-slate-600">{t('status.offShelf')}</span>
             </label>
           </div>
         </div>
 
-        {/* 领养条件 */}
+        {/* Adoption Condition */}
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-            领养条件
+            {t('plants.fieldCondition')}
           </label>
           <input
             type="text"
             value={form.adoptionCondition || ''}
             onChange={(e) => setField('adoptionCondition', e.target.value)}
-            placeholder="请输入领养条件（选填）"
+            placeholder={t('plants.placeholderCondition')}
             className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg outline-none text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
           />
         </div>
 
-        {/* 详细介绍 */}
+        {/* Cover Image */}
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-            详细介绍
+            封面图片
+          </label>
+          <ImageUpload
+            value={form.coverImage || ''}
+            onChange={(url) => setField('coverImage', url || undefined)}
+            dir="plants"
+            placeholder="点击上传绿植封面图"
+          />
+        </div>
+
+        {/* Description */}
+        <div>
+          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
+            {t('plants.fieldDescription')}
           </label>
           <textarea
             value={form.description || ''}
             onChange={(e) => setField('description', e.target.value)}
-            placeholder="请输入详细介绍（选填）"
+            placeholder={t('plants.placeholderDescription')}
             rows={4}
             className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg outline-none text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all resize-none"
           />
@@ -203,11 +218,11 @@ export default function PlantFormModal({
         {/* Footer */}
         <div className="flex justify-end gap-3 pt-4 border-t border-border">
           <Button variant="secondary" onClick={onClose} disabled={saving}>
-            取消
+            {t('common.cancel')}
           </Button>
           <Button onClick={handleSubmit as () => void} disabled={saving}>
             {saving && <Loader2 size={14} className="animate-spin" />}
-            {saving ? '保存中...' : '保存'}
+            {saving ? t('common.saving') : t('common.save')}
           </Button>
         </div>
       </form>

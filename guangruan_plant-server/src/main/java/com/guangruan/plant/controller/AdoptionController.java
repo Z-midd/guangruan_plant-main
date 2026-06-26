@@ -43,6 +43,17 @@ public class AdoptionController {
         return Result.success();
     }
 
+    @DeleteMapping("/{id}")
+    public Result<?> delete(@PathVariable Long id) {
+        Adoption adoption = adoptionService.getById(id);
+        if (adoption != null) {
+            adoption.setStatus("已驳回");
+            adoptionService.updateById(adoption);
+        }
+        adoptionService.removeById(id);
+        return Result.success();
+    }
+
     @PutMapping("/{id}/reject")
     public Result<?> reject(@PathVariable Long id, @RequestBody Map<String, String> body) {
         String rejectReason = body.get("rejectReason");

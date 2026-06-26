@@ -1,8 +1,8 @@
 import { useState, useRef, useCallback, type KeyboardEvent, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { Sprout, Loader2 } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
-import { authApi } from '../../api/auth';
 import { validateUsername, validatePassword } from '../../utils/validator';
 import { cn } from '../../utils/cn';
 
@@ -12,6 +12,7 @@ interface LoginPageProps {
 }
 
 export default function LoginPage({ onSuccess, onGoRegister }: LoginPageProps) {
+  const { t } = useTranslation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -63,15 +64,14 @@ export default function LoginPage({ onSuccess, onGoRegister }: LoginPageProps) {
     setLoading(true);
 
     try {
-      await authApi.login(username, password);
-      setSuccessMsg('登录成功');
       const store = useAuthStore.getState();
       await store.login(username, password);
+      setSuccessMsg(t('login.loginSuccess'));
       setTimeout(() => {
         onSuccess();
       }, 400);
     } catch (e: any) {
-      const msg = e.response?.data?.message || '账号或密码错误';
+      const msg = e.response?.data?.message || t('login.loginFailed');
       setError(msg);
     } finally {
       setLoading(false);
@@ -108,9 +108,9 @@ export default function LoginPage({ onSuccess, onGoRegister }: LoginPageProps) {
                 <Sprout size={22} className="text-primary" />
               </div>
             </div>
-            <h1 className="text-lg font-bold text-slate-800 tracking-wide">广州软件学院</h1>
+            <h1 className="text-lg font-bold text-slate-800 tracking-wide">{t('login.schoolName')}</h1>
             <p className="text-[11px] text-slate-400 font-medium mt-1 tracking-wide">
-              绿植领养与养护管理系统
+              {t('login.systemTitle')}
             </p>
           </div>
 
@@ -133,7 +133,7 @@ export default function LoginPage({ onSuccess, onGoRegister }: LoginPageProps) {
               {/* Username */}
               <div>
                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">
-                  管理员账号
+                  {t('login.adminAccount')}
                 </label>
                 <input
                   type="text"
@@ -141,7 +141,7 @@ export default function LoginPage({ onSuccess, onGoRegister }: LoginPageProps) {
                   onChange={(e) => handleFieldChange('username', e.target.value)}
                   onKeyDown={handleKeyDown}
                   disabled={loading}
-                  placeholder="请输入账号"
+                  placeholder={t('login.placeholderAccount')}
                   className={cn(
                     'w-full px-4 py-3 text-xs bg-slate-50 border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all',
                     fieldErrors.username ? 'border-rose-300' : 'border-border',
@@ -155,7 +155,7 @@ export default function LoginPage({ onSuccess, onGoRegister }: LoginPageProps) {
               {/* Password */}
               <div>
                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">
-                  管理员密码
+                  {t('login.adminPassword')}
                 </label>
                 <input
                   type="password"
@@ -163,7 +163,7 @@ export default function LoginPage({ onSuccess, onGoRegister }: LoginPageProps) {
                   onChange={(e) => handleFieldChange('password', e.target.value)}
                   onKeyDown={handleKeyDown}
                   disabled={loading}
-                  placeholder="请输入密码"
+                  placeholder={t('login.placeholderPassword')}
                   className={cn(
                     'w-full px-4 py-3 text-xs bg-slate-50 border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all',
                     fieldErrors.password ? 'border-rose-300' : 'border-border',
@@ -181,7 +181,7 @@ export default function LoginPage({ onSuccess, onGoRegister }: LoginPageProps) {
                 className="w-full py-3 bg-primary hover:bg-primary-hover text-white text-xs font-bold uppercase tracking-widest rounded-xl transition-all active:scale-[0.98] shadow-lg shadow-primary/20 disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 {loading && <Loader2 size={14} className="animate-spin" />}
-                {loading ? '登录中...' : '登录'}
+                {loading ? t('login.loggingIn') : t('login.loginBtn')}
               </button>
             </form>
 
@@ -193,16 +193,11 @@ export default function LoginPage({ onSuccess, onGoRegister }: LoginPageProps) {
                 disabled={loading}
                 className="text-[11px] text-primary font-medium hover:text-primary-dark transition-colors"
               >
-                注册新管理员账号
+                {t('login.registerLink')}
               </button>
             </div>
           </div>
         </div>
-
-        {/* Footer */}
-        <p className="text-[10px] text-slate-300 font-bold uppercase tracking-widest leading-loose text-center mt-6">
-          © 2024 GZIST PLANT ADOPTION | EDITORIAL DESIGN SYSTEM V1.0
-        </p>
       </motion.div>
     </div>
   );

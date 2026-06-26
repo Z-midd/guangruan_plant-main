@@ -13,6 +13,7 @@ import ActivityList from './pages/ActivityManagement/ActivityList';
 import DiaryList from './pages/DiaryManagement/DiaryList';
 import UserList from './pages/UserManagement/UserList';
 import ProductList from './pages/ProductManagement/ProductList';
+import SecurityLogList from './pages/SecurityLog/SecurityLogList';
 
 export default function App() {
   const { isLoggedIn, loading, checkToken } = useAuthStore();
@@ -54,6 +55,7 @@ export default function App() {
           case 'diaries': return <DiaryList />;
           case 'users': return <UserList />;
           case 'points': return <ProductList />;
+          case 'security': return <SecurityLogList />;
           default: return <Dashboard />;
         }
       }}

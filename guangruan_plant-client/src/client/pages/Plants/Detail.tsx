@@ -4,9 +4,11 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, Share2, Heart, Leaf, Droplets, Sun, Wind, X, CheckCircle, Zap } from 'lucide-react';
 import { plantApi, adoptionApi } from '../../../api';
 import { useAuthStore } from '../../../store/useAuthStore';
+import { useTranslation } from 'react-i18next';
 import type { Plant } from '../../types';
 
 export default function PlantDetail() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuthStore();
@@ -37,7 +39,7 @@ export default function PlantDetail() {
 
   const handleApply = async () => {
     if (!applyReason.trim()) {
-      alert('请填写申请理由');
+      alert(t('plantDetail.fillReason'));
       return;
     }
     setApplying(true);
@@ -51,7 +53,7 @@ export default function PlantDetail() {
         navigate(-1);
       }, 1500);
     } catch (err) {
-      alert('申请提交失败，请重试');
+      alert(t('plantDetail.applyFailed'));
     } finally {
       setApplying(false);
     }
@@ -71,14 +73,16 @@ export default function PlantDetail() {
         <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mb-4">
           <Leaf size={32} className="text-emerald-400" />
         </div>
-        <h2 className="text-lg font-bold text-slate-800 mb-2">植物不存在</h2>
-        <p className="text-xs text-slate-400 mb-6">该植物可能已被移除或不存在</p>
+        <h2 className="text-lg font-bold text-slate-800 mb-2">{t('plantDetail.notFound')}</h2>
+        <p className="text-xs text-slate-400 mb-6">{t('plantDetail.notFoundDesc')}</p>
         <button onClick={() => navigate(-1)} className="px-6 py-3 bg-emerald-500 text-white rounded-2xl text-sm font-bold active:scale-95 transition-transform">
-          返回上一页
+          {t('plantDetail.backToPrevious')}
         </button>
       </div>
     );
   }
+
+  const adoptionRules = t('plantDetail.adoptionRules', { returnObjects: true }) as string[];
 
   return (
     <div className="min-h-screen bg-white animate-in fade-in slide-in-from-bottom-4 duration-500 pb-24">
@@ -115,7 +119,7 @@ export default function PlantDetail() {
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 bg-emerald-100 text-emerald-600 rounded text-[8px] font-bold uppercase tracking-widest">{plant.category}</span>
-            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">库存 {plant.stock}</span>
+            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{t('common.stock')} {plant.stock}</span>
           </div>
           <h1 className="text-3xl font-bold text-slate-900">{plant.name}</h1>
           {plant.scientificName && (
@@ -126,10 +130,10 @@ export default function PlantDetail() {
         {/* Stats / Care Primitives */}
         <div className="grid grid-cols-4 gap-2">
           {[
-            { label: '光照', value: '中等', icon: Sun, color: 'text-orange-400', bg: 'bg-orange-50' },
-            { label: '水分', value: '见干见湿', icon: Droplets, color: 'text-blue-400', bg: 'bg-blue-50' },
-            { label: '温度', value: '15-28℃', icon: Wind, color: 'text-purple-400', bg: 'bg-purple-50' },
-            { label: '难度', value: '新手友好', icon: Leaf, color: 'text-emerald-400', bg: 'bg-emerald-50' },
+            { label: t('plantDetail.light'), value: t('plantDetail.lightValue'), icon: Sun, color: 'text-orange-400', bg: 'bg-orange-50' },
+            { label: t('plantDetail.water'), value: t('plantDetail.waterValue'), icon: Droplets, color: 'text-blue-400', bg: 'bg-blue-50' },
+            { label: t('plantDetail.temperature'), value: t('plantDetail.tempValue'), icon: Wind, color: 'text-purple-400', bg: 'bg-purple-50' },
+            { label: t('plantDetail.difficulty'), value: t('plantDetail.difficultyValue'), icon: Leaf, color: 'text-emerald-400', bg: 'bg-emerald-50' },
           ].map((item, i) => (
             <div key={i} className={`flex flex-col items-center justify-center gap-2 py-4 rounded-2xl ${item.bg}`}>
               <item.icon size={16} className={item.color} />
@@ -140,13 +144,13 @@ export default function PlantDetail() {
         </div>
 
         <section className="space-y-4">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">详细介绍</h3>
+          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">{t('plantDetail.introduction')}</h3>
           <p className="text-xs leading-relaxed text-slate-500">{plant.description}</p>
         </section>
 
         {plant.benefits && plant.benefits.length > 0 && (
           <section className="space-y-4">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">绿植功效</h3>
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">{t('plantDetail.benefits')}</h3>
             <div className="flex flex-wrap gap-2">
               {plant.benefits.map((b, i) => (
                 <span key={i} className="px-3 py-1 bg-slate-50 border border-slate-100 rounded-full text-[10px] font-medium text-slate-600 italic"># {b}</span>
@@ -157,7 +161,7 @@ export default function PlantDetail() {
 
         {plant.careTips && plant.careTips.length > 0 && (
           <section className="space-y-4">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">养护贴士</h3>
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">{t('plantDetail.careTips')}</h3>
             <div className="flex flex-wrap gap-2">
               {plant.careTips.map((tip, i) => (
                 <span key={i} className="px-3 py-1 bg-slate-50 border border-slate-100 rounded-full text-[10px] font-medium text-slate-600 italic"># {tip}</span>
@@ -167,14 +171,9 @@ export default function PlantDetail() {
         )}
 
         <section className="space-y-4">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">领养须知</h3>
+          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-3">{t('plantDetail.adoptionNotice')}</h3>
           <div className="bg-slate-50 rounded-2xl p-4 space-y-3">
-            {[
-              '需承诺定期打卡记录生长过程',
-              '严禁私自转让或遗弃领养植物',
-              '如遇到不可抗力因素请及时联系基地',
-              '按时参与线上线下的养护培训',
-            ].map((rule, i) => (
+            {adoptionRules.map((rule: string, i: number) => (
               <div key={i} className="flex gap-2 items-start text-[10px] text-slate-500 font-medium">
                 <CheckCircle size={12} className="text-emerald-500 shrink-0 mt-0.5" />
                 <p>{rule}</p>
@@ -189,7 +188,7 @@ export default function PlantDetail() {
         {isVolunteer && (
           <div className="mb-2 px-4 py-2 bg-purple-50 rounded-xl flex items-center gap-2">
             <Zap size={14} className="text-purple-500 fill-purple-500" />
-            <span className="text-[10px] font-bold text-purple-600">志愿者特权：可直接领养，无需审核</span>
+            <span className="text-[10px] font-bold text-purple-600">{t('plantDetail.volunteerPrivilege')}</span>
           </div>
         )}
         <button
@@ -200,7 +199,7 @@ export default function PlantDetail() {
               : 'bg-emerald-500 shadow-emerald-500/30 hover:bg-emerald-600'
           }`}
         >
-          {isVolunteer ? '⚡ 直接领取' : '申请领养'}
+          {isVolunteer ? `⚡ ${t('plantDetail.directClaim')}` : t('plantDetail.applyAdopt')}
         </button>
       </div>
 
@@ -222,7 +221,7 @@ export default function PlantDetail() {
               className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-3xl z-[170] p-6 pb-10 shadow-2xl"
             >
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-bold text-slate-900">领养申请</h2>
+                <h2 className="text-xl font-bold text-slate-900">{t('plantDetail.applyTitle')}</h2>
                 <button onClick={() => setShowApplyModal(false)} className="p-2 bg-slate-100 rounded-full">
                   <X size={20} />
                 </button>
@@ -233,25 +232,25 @@ export default function PlantDetail() {
                   <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
                     <CheckCircle size={32} className="text-emerald-500" />
                   </div>
-                  <p className="text-sm font-bold text-slate-800">申请已提交，等待审核</p>
+                  <p className="text-sm font-bold text-slate-800">{t('plantDetail.applySubmitted')}</p>
                 </div>
               ) : (
                 <div className="space-y-6">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">申请理由 (必填)</label>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">{t('plantDetail.applyReasonLabel')}</label>
                     <textarea
                       rows={4}
-                      placeholder="请输入你的申请理由，例如：养护经验、宿舍光照条件等..."
+                      placeholder={t('plantDetail.applyReasonPlaceholder')}
                       value={applyReason}
                       onChange={(e) => setApplyReason(e.target.value)}
                       className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl text-xs outline-none focus:border-emerald-500 transition-all resize-none font-medium"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">联系电话</label>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">{t('plantDetail.phoneLabel')}</label>
                     <input
                       type="tel"
-                      placeholder="请输入手机号"
+                      placeholder={t('plantDetail.phonePlaceholder')}
                       value={applyPhone}
                       onChange={(e) => setApplyPhone(e.target.value)}
                       className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl text-xs outline-none focus:border-emerald-500 transition-all font-medium"
@@ -259,14 +258,14 @@ export default function PlantDetail() {
                   </div>
                   <div className="flex items-center gap-2 px-1">
                     <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="w-4 h-4 rounded text-emerald-500" />
-                    <span className="text-[10px] text-slate-400 font-medium">我已阅读并同意《绿植领养协议》</span>
+                    <span className="text-[10px] text-slate-400 font-medium">{t('plantDetail.agreement')}</span>
                   </div>
                   <button
                     onClick={handleApply}
                     disabled={applying || !agreed}
                     className="w-full py-4 bg-emerald-500 text-white rounded-2xl text-sm font-bold shadow-xl shadow-emerald-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {applying ? '提交中...' : '提交申请'}
+                    {applying ? t('common.submitting') : t('plantDetail.submitApply')}
                   </button>
                 </div>
               )}

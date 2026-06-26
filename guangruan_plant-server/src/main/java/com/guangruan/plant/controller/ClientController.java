@@ -28,6 +28,7 @@ public class ClientController {
     private final PlantMapper plantMapper;
     private final ProductMapper productMapper;
     private final ActivityMapper activityMapper;
+    private final ActivityEnrollmentMapper activityEnrollmentMapper;
 
     private Long getUserId(HttpServletRequest request) {
         return (Long) request.getAttribute("userId");
@@ -223,10 +224,27 @@ public class ClientController {
         if ("关闭".equals(activity.getStatus()) || "取消".equals(activity.getStatus())) {
             return Result.error(400, "活动已结束或已取消");
         }
+
+        // 查重：已报名则不允许重复报名
+        long exists = activityEnrollmentMapper.selectCount(
+                new LambdaQueryWrapper<ActivityEnrollment>()
+                        .eq(ActivityEnrollment::getUserId, userId)
+                        .eq(ActivityEnrollment::getActivityId, id));
+        if (exists > 0) return Result.error(400, "您已报名该活动，请勿重复报名");
+
         if (activity.getMaxParticipants() != null &&
             activity.getCurrentParticipants() >= activity.getMaxParticipants()) {
             return Result.error(400, "活动人数已满");
         }
+
+        // 创建报名记录
+        ActivityEnrollment enrollment = new ActivityEnrollment();
+        enrollment.setActivityId(id);
+        enrollment.setActivityTitle(activity.getTitle());
+        enrollment.setUserId(userId);
+        enrollment.setUserName(user.getName());
+        enrollment.setEnrollTime(LocalDateTime.now());
+        activityEnrollmentMapper.insert(enrollment);
 
         // 更新参与人数
         activity.setCurrentParticipants(activity.getCurrentParticipants() + 1);
@@ -235,6 +253,60 @@ public class ClientController {
         // 报名奖励积分（志愿者双倍）
         int points = "志愿者".equals(user.getRole()) ? 20 : 10;
         user.setPoints(user.getPoints() + points);
+        userMapper.updateById(user);
+
+        return Result.success(Map.of("points", points));
+    }
+
+    @GetMapping("/activities/my")
+    public Result<PageResult<ActivityEnrollment>> myActivities(
+            HttpServletRequest request,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        Long userId = getUserId(request);
+        Page<ActivityEnrollment> result = activityEnrollmentMapper.selectPage(
+                new Page<>(page, pageSize),
+                new LambdaQueryWrapper<ActivityEnrollment>()
+                        .eq(ActivityEnrollment::getUserId, userId)
+                        .orderByDesc(ActivityEnrollment::getCreateTime));
+        return Result.success(PageResult.of(result.getTotal(), result.getRecords()));
+    }
+
+    @GetMapping("/activities/{id}/enrolled")
+    public Result<?> checkEnrolled(HttpServletRequest request, @PathVariable Long id) {
+        Long userId = getUserId(request);
+        long exists = activityEnrollmentMapper.selectCount(
+                new LambdaQueryWrapper<ActivityEnrollment>()
+                        .eq(ActivityEnrollment::getUserId, userId)
+                        .eq(ActivityEnrollment::getActivityId, id));
+        return Result.success(Map.of("enrolled", exists > 0));
+    }
+
+    @Transactional
+    @DeleteMapping("/activities/{id}/cancel")
+    public Result<?> cancelEnrollment(HttpServletRequest request, @PathVariable Long id) {
+        Long userId = getUserId(request);
+        User user = userMapper.selectById(userId);
+
+        ActivityEnrollment enrollment = activityEnrollmentMapper.selectOne(
+                new LambdaQueryWrapper<ActivityEnrollment>()
+                        .eq(ActivityEnrollment::getUserId, userId)
+                        .eq(ActivityEnrollment::getActivityId, id));
+        if (enrollment == null) return Result.error(400, "您未报名该活动");
+
+        // 删除报名记录
+        activityEnrollmentMapper.deleteById(enrollment.getId());
+
+        // 减少参与人数
+        Activity activity = activityMapper.selectById(id);
+        if (activity != null && activity.getCurrentParticipants() > 0) {
+            activity.setCurrentParticipants(activity.getCurrentParticipants() - 1);
+            activityMapper.updateById(activity);
+        }
+
+        // 扣除报名奖励积分（志愿者双倍）
+        int points = "志愿者".equals(user.getRole()) ? 20 : 10;
+        user.setPoints(Math.max(0, user.getPoints() - points));
         userMapper.updateById(user);
 
         return Result.success(Map.of("points", points));

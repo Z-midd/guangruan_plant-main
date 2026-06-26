@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Sprout, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
+import { Sprout, Mail, Lock, ArrowRight, Loader2, Globe } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../../store/useAuthStore';
+import { useTranslation } from 'react-i18next';
 
 export const Login = () => {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -11,12 +13,18 @@ export const Login = () => {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ username?: string; password?: string }>({});
 
+  const toggleLanguage = () => {
+    const newLang = i18n.language === 'zh-CN' ? 'en-US' : 'zh-CN';
+    i18n.changeLanguage(newLang);
+    localStorage.setItem('i18n_lang', newLang);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const errors: { username?: string; password?: string } = {};
-    if (!username.trim()) errors.username = '请输入学号或邮箱';
-    if (!password) errors.password = '请输入密码';
+    if (!username.trim()) errors.username = t('login.usernameRequired');
+    if (!password) errors.password = t('login.passwordRequired');
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -31,7 +39,7 @@ export const Login = () => {
       await useAuthStore.getState().login(username, password);
       navigate('/home');
     } catch (err: any) {
-      setError(err.response?.data?.message || '登录失败');
+      setError(err.response?.data?.message || t('login.loginFailed'));
     } finally {
       setLoading(false);
     }
@@ -39,12 +47,25 @@ export const Login = () => {
 
   return (
     <div className="min-h-screen bg-white flex flex-col px-8 pt-20 pb-12 animate-in fade-in duration-700">
+      {/* Language Toggle */}
+      <div className="flex justify-end mb-4">
+        <button
+          onClick={toggleLanguage}
+          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors"
+        >
+          <Globe size={14} className="text-slate-400" />
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+            {i18n.language === 'zh-CN' ? '中文' : 'English'}
+          </span>
+        </button>
+      </div>
+
       <div className="space-y-2 mb-12">
         <div className="w-16 h-16 bg-emerald-500 rounded-[24px] flex items-center justify-center text-white shadow-xl shadow-emerald-100 mb-6">
           <Sprout size={32} />
         </div>
-        <h1 className="text-3xl font-bold text-slate-900 tracking-tight">欢迎回来</h1>
-        <p className="text-sm font-medium text-slate-400">登入广软绿植，开启绿色生活。</p>
+        <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{t('login.welcomeBack')}</h1>
+        <p className="text-sm font-medium text-slate-400">{t('login.subtitle')}</p>
       </div>
 
       {error && (
@@ -62,7 +83,7 @@ export const Login = () => {
             />
             <input
               type="text"
-              placeholder="学号 / 邮箱"
+              placeholder={t('login.usernamePlaceholder')}
               value={username}
               onChange={(e) => {
                 setUsername(e.target.value);
@@ -84,7 +105,7 @@ export const Login = () => {
             />
             <input
               type="password"
-              placeholder="密码"
+              placeholder={t('login.passwordPlaceholder')}
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
@@ -104,7 +125,7 @@ export const Login = () => {
           type="button"
           className="text-xs font-bold text-slate-400 uppercase tracking-widest text-right block w-full"
         >
-          忘记密码?
+          {t('login.forgotPassword')}
         </button>
 
         <button
@@ -112,7 +133,7 @@ export const Login = () => {
           disabled={loading}
           className="w-full py-4 bg-slate-900 text-white rounded-2xl flex items-center justify-center gap-2 group hover:bg-slate-800 transition-all shadow-xl shadow-slate-100 disabled:opacity-70 disabled:cursor-not-allowed"
         >
-          <span className="text-[10px] font-bold uppercase tracking-widest">安全登录帐号</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest">{t('login.loginButton')}</span>
           {loading ? (
             <Loader2 size={14} className="animate-spin" />
           ) : (
@@ -123,13 +144,13 @@ export const Login = () => {
 
       <div className="mt-12">
         <p className="text-center text-xs text-slate-400 font-medium pt-8">
-          还没有帐号?{' '}
+          {t('login.noAccount')}{' '}
           <button
             type="button"
             onClick={() => navigate('/register')}
             className="text-emerald-500 font-bold uppercase tracking-widest text-[10px] ml-1"
           >
-            立即注册
+            {t('login.registerNow')}
           </button>
         </p>
       </div>

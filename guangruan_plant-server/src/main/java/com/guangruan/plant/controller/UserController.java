@@ -7,8 +7,10 @@ import com.guangruan.plant.common.Result;
 import com.guangruan.plant.entity.User;
 import com.guangruan.plant.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.util.DigestUtils;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 @RestController
@@ -85,6 +87,22 @@ public class UserController {
             return Result.error(400, "积分调整值不能为0");
         }
         userService.adjustPoints(id, points);
+        return Result.success();
+    }
+
+    @PutMapping("/{id}/reset-password")
+    public Result<?> resetPassword(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        String newPassword = body.get("newPassword");
+        if (newPassword == null || newPassword.length() < 6) {
+            return Result.error(400, "新密码长度不能少于6位");
+        }
+        User user = userService.getById(id);
+        if (user == null) {
+            return Result.error(404, "用户不存在");
+        }
+        String md5Password = DigestUtils.md5DigestAsHex(newPassword.getBytes(StandardCharsets.UTF_8));
+        user.setPassword(md5Password);
+        userService.updateById(user);
         return Result.success();
     }
 }

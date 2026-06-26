@@ -1,22 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Package, Clock, CheckCircle, XCircle, ArrowLeft, Trash2, RefreshCw } from 'lucide-react';
+import { Package, Clock, CheckCircle, XCircle, ArrowLeft } from 'lucide-react';
 import { orderApi } from '../../../api';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../../store/useAuthStore';
-
-const STATUS_CONFIG: Record<string, { label: string; color: string; icon: any }> = {
-  '待处理': { label: '待处理', color: 'bg-amber-50 text-amber-600 border-amber-100', icon: Clock },
-  '已完成': { label: '已完成', color: 'bg-emerald-50 text-emerald-600 border-emerald-100', icon: CheckCircle },
-  '已取消': { label: '已取消', color: 'bg-slate-50 text-slate-500 border-slate-100', icon: XCircle },
-};
+import { useTranslation } from 'react-i18next';
 
 export default function OrdersPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, refreshProfile } = useAuthStore();
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState<number | null>(null);
+
+  const STATUS_CONFIG: Record<string, { label: string; color: string; icon: any }> = {
+    '待处理': { label: t('orders.status.pending'), color: 'bg-amber-50 text-amber-600 border-amber-100', icon: Clock },
+    '已完成': { label: t('orders.status.completed'), color: 'bg-emerald-50 text-emerald-600 border-emerald-100', icon: CheckCircle },
+    '已取消': { label: t('orders.status.cancelled'), color: 'bg-slate-50 text-slate-500 border-slate-100', icon: XCircle },
+  };
 
   useEffect(() => {
     fetchOrders();
@@ -37,14 +39,14 @@ export default function OrdersPage() {
 
   const handleCancel = async (orderId: number) => {
     if (cancelling) return;
-    if (!confirm('确定取消该订单？积分将退还。')) return;
+    if (!confirm(t('orders.cancelConfirm'))) return;
     try {
       setCancelling(orderId);
       await orderApi.cancel(orderId);
       await fetchOrders();
       await refreshProfile();
     } catch (err: any) {
-      alert(err?.response?.data?.message || '取消失败');
+      alert(err?.response?.data?.message || t('orders.cancelFailed'));
     } finally {
       setCancelling(null);
     }
@@ -58,15 +60,15 @@ export default function OrdersPage() {
           <ArrowLeft size={20} />
         </button>
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">兑换记录</h2>
-          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">我的积分兑换订单</p>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">{t('orders.title')}</h2>
+          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">{t('orders.subtitle')}</p>
         </div>
       </div>
 
       {/* Points Info */}
       <div className="px-6 mb-6">
         <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-[24px] p-6 text-white">
-          <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">当前积分</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">{t('orders.currentPoints')}</p>
           <p className="text-3xl font-bold mt-1">{user?.points || 0}</p>
         </div>
       </div>
@@ -80,7 +82,7 @@ export default function OrdersPage() {
         ) : orders.length === 0 ? (
           <div className="text-center py-20 text-slate-400">
             <Package size={40} className="mx-auto mb-3 opacity-30" />
-            <p className="text-xs font-bold uppercase tracking-widest">暂无兑换记录</p>
+            <p className="text-xs font-bold uppercase tracking-widest">{t('orders.emptyTitle')}</p>
           </div>
         ) : (
           orders.map((order: any) => {
@@ -111,7 +113,7 @@ export default function OrdersPage() {
                   </span>
                 </div>
                 <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between">
-                  <span className="text-xs text-slate-400">消耗积分</span>
+                  <span className="text-xs text-slate-400">{t('orders.costPoints')}</span>
                   <div className="flex items-center gap-3">
                     <span className="text-lg font-bold text-emerald-600">{order.points}</span>
                     {order.status === '待处理' && (
@@ -120,7 +122,7 @@ export default function OrdersPage() {
                         disabled={cancelling === order.id}
                         className="px-3 py-1.5 bg-rose-50 text-rose-500 text-[10px] font-bold rounded-xl border border-rose-100 hover:bg-rose-100 transition-colors disabled:opacity-50"
                       >
-                        {cancelling === order.id ? '取消中...' : '取消订单'}
+                        {cancelling === order.id ? t('orders.cancelling') : t('orders.cancelOrder')}
                       </button>
                     )}
                   </div>

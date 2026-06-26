@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, type KeyboardEvent, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { Sprout, Loader2, ArrowLeft } from 'lucide-react';
 import { authApi } from '../../api/auth';
@@ -15,6 +16,7 @@ interface RegisterPageProps {
 }
 
 export default function RegisterPage({ onBack }: RegisterPageProps) {
+  const { t } = useTranslation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -28,14 +30,14 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
   const hasShownError = useRef<Record<string, boolean>>({});
 
   const validateConfirmPassword = (v: string) => {
-    if (!v) return '请确认密码';
-    if (v !== password) return '两次密码不一致';
+    if (!v) return t('validation.confirmRequired');
+    if (v !== password) return t('validation.passwordMismatch');
     return '';
   };
 
   const validatePhoneField = (v: string) => {
     if (!v || !v.trim()) return '';
-    if (!/^1[3-9]\d{9}$/.test(v.trim())) return '手机号格式不正确';
+    if (!/^1[3-9]\d{9}$/.test(v.trim())) return t('validation.phoneInvalid');
     return '';
   };
 
@@ -47,11 +49,10 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
           break;
         case 'password':
           setPassword(value);
-          // If confirmPassword has already been shown as error, re-validate it
           if (hasShownError.current.confirmPassword) {
-            const confirmMsg = value ? '' : '请确认密码';
+            const confirmMsg = value ? '' : t('validation.confirmRequired');
             const mismatchMsg =
-              confirmPassword && value !== confirmPassword ? '两次密码不一致' : '';
+              confirmPassword && value !== confirmPassword ? t('validation.passwordMismatch') : '';
             const msg = confirmMsg || mismatchMsg;
             setFieldErrors((prev) => {
               const next = { ...prev };
@@ -105,7 +106,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
         });
       }
     },
-    [password, confirmPassword],
+    [password, confirmPassword, t],
   );
 
   const handleSubmit = async (e?: FormEvent) => {
@@ -141,12 +142,12 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
 
     try {
       await authApi.register(username, password, name, phone);
-      setSuccessMsg('注册成功，即将跳转登录...');
+      setSuccessMsg(t('register.registerSuccess'));
       setTimeout(() => {
         onBack();
       }, 1200);
     } catch (e: any) {
-      const msg = e.response?.data?.message || '注册失败';
+      const msg = e.response?.data?.message || t('register.registerFailed');
       setError(msg);
     } finally {
       setLoading(false);
@@ -183,9 +184,9 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
                 <Sprout size={22} className="text-primary" />
               </div>
             </div>
-            <h1 className="text-lg font-bold text-slate-800 tracking-wide">注册管理员</h1>
+            <h1 className="text-lg font-bold text-slate-800 tracking-wide">{t('register.title')}</h1>
             <p className="text-[11px] text-slate-400 font-medium mt-1 tracking-wide">
-              创建新的管理员账户
+              {t('register.subtitle')}
             </p>
           </div>
 
@@ -208,7 +209,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
               {/* Username */}
               <div>
                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">
-                  账号
+                  {t('register.account')}
                 </label>
                 <input
                   type="text"
@@ -216,7 +217,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
                   onChange={(e) => handleFieldChange('username', e.target.value)}
                   onKeyDown={handleKeyDown}
                   disabled={loading}
-                  placeholder="请输入管理员账号"
+                  placeholder={t('register.placeholderAccount')}
                   className={cn(
                     'w-full px-4 py-3 text-xs bg-slate-50 border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all',
                     fieldErrors.username ? 'border-rose-300' : 'border-border',
@@ -230,7 +231,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
               {/* Name */}
               <div>
                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">
-                  姓名
+                  {t('register.name')}
                 </label>
                 <input
                   type="text"
@@ -238,7 +239,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
                   onChange={(e) => handleFieldChange('name', e.target.value)}
                   onKeyDown={handleKeyDown}
                   disabled={loading}
-                  placeholder="请输入姓名"
+                  placeholder={t('register.placeholderName')}
                   className={cn(
                     'w-full px-4 py-3 text-xs bg-slate-50 border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all',
                     fieldErrors.name ? 'border-rose-300' : 'border-border',
@@ -252,7 +253,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
               {/* Password */}
               <div>
                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">
-                  密码
+                  {t('register.password')}
                 </label>
                 <input
                   type="password"
@@ -260,7 +261,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
                   onChange={(e) => handleFieldChange('password', e.target.value)}
                   onKeyDown={handleKeyDown}
                   disabled={loading}
-                  placeholder="请输入密码，至少6位"
+                  placeholder={t('register.placeholderPassword')}
                   className={cn(
                     'w-full px-4 py-3 text-xs bg-slate-50 border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all',
                     fieldErrors.password ? 'border-rose-300' : 'border-border',
@@ -274,7 +275,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
               {/* Confirm Password */}
               <div>
                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">
-                  确认密码
+                  {t('register.confirmPassword')}
                 </label>
                 <input
                   type="password"
@@ -282,7 +283,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
                   onChange={(e) => handleFieldChange('confirmPassword', e.target.value)}
                   onKeyDown={handleKeyDown}
                   disabled={loading}
-                  placeholder="请再次输入密码"
+                  placeholder={t('register.placeholderConfirm')}
                   className={cn(
                     'w-full px-4 py-3 text-xs bg-slate-50 border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all',
                     fieldErrors.confirmPassword ? 'border-rose-300' : 'border-border',
@@ -298,7 +299,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
               {/* Phone */}
               <div>
                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">
-                  手机号 <span className="text-slate-300 font-normal">(选填)</span>
+                  {t('register.phone')} <span className="text-slate-300 font-normal">({t('register.phoneOptional')})</span>
                 </label>
                 <input
                   type="text"
@@ -306,7 +307,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
                   onChange={(e) => handleFieldChange('phone', e.target.value)}
                   onKeyDown={handleKeyDown}
                   disabled={loading}
-                  placeholder="请输入手机号（选填）"
+                  placeholder={t('register.placeholderPhone')}
                   className={cn(
                     'w-full px-4 py-3 text-xs bg-slate-50 border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all',
                     fieldErrors.phone ? 'border-rose-300' : 'border-border',
@@ -324,7 +325,7 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
                 className="w-full py-3 bg-primary hover:bg-primary-hover text-white text-xs font-bold uppercase tracking-widest rounded-xl transition-all active:scale-[0.98] shadow-lg shadow-primary/20 disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 {loading && <Loader2 size={14} className="animate-spin" />}
-                {loading ? '注册中...' : '注册'}
+                {loading ? t('register.registering') : t('register.registerBtn')}
               </button>
             </form>
 
@@ -337,16 +338,11 @@ export default function RegisterPage({ onBack }: RegisterPageProps) {
                 className="inline-flex items-center gap-1 text-[11px] text-slate-400 font-medium hover:text-slate-600 transition-colors"
               >
                 <ArrowLeft size={13} />
-                返回登录
+                {t('register.backToLogin')}
               </button>
             </div>
           </div>
         </div>
-
-        {/* Footer */}
-        <p className="text-[10px] text-slate-300 font-bold uppercase tracking-widest leading-loose text-center mt-6">
-          © 2024 GZIST PLANT ADOPTION | EDITORIAL DESIGN SYSTEM V1.0
-        </p>
       </motion.div>
     </div>
   );
